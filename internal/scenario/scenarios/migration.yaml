@@ -1,0 +1,74 @@
+# kuberito default scenario: a legacy OpenShift-like cluster (source) being migrated in waves to an
+# EKS-like cluster (target). Ages are days before the moment `kuberito up` seeds the clusters.
+# OpenShift and Gateway API kinds are simulated with minimal CRDs (no controllers): enough for
+# inventory, discovery and teaching, not a functional OpenShift.
+schema_version: 1
+name: migration-openshift-to-eks
+description: >-
+  Five teams, six namespaces. The source runs Helm, Argo CD, Flux, kubectl-applied and
+  operator-managed apps, two DeploymentConfigs behind Routes, stateful sets and an orphan pod.
+  The target holds waves 1-3 already migrated (Argo CD + Gateway API) and two new apps.
+
+clusters:
+  source: {flavor: openshift}
+  target: {flavor: eks}
+
+teams:
+  - {name: team-payments, namespaces: [payments, checkout]}
+  - {name: team-catalog, namespaces: [catalog]}
+  - {name: team-identity, namespaces: [auth]}
+  - {name: team-data, namespaces: [data]}
+  - {name: team-legacy, namespaces: [legacy-portal]}
+
+apps:
+  # payments
+  - {name: api, namespace: payments, kind: Deployment, manager: helm, replicas: 2, image: agnhost,
+     expose: ingress, configmaps: 1, secrets: 1, pdb: true,
+     source: {created: 520, changed: 12},
+     target: {wave: 2, created: 70, manager: argocd, expose: httproute, drift: image}}
+  - {name: worker, namespace: payments, kind: Deployment, manager: helm, replicas: 1, image: pause,
+     configmaps: 1, source: {created: 480, changed: 45}, target: {wave: 2, created: 68, manager: argocd}}
+  - {name: ledger, namespace: payments, kind: StatefulSet, manager: kubectl, replicas: 1, image: pause,
+     storage: 1Gi, secrets: 1, source: {created: 700, changed: 200}}
+  - {name: reports, namespace: payments, kind: CronJob, manager: kubectl, image: pause,
+     source: {created: 400}, target: {wave: 1, created: 120, manager: argocd}}
+  # checkout
+  - {name: cart, namespace: checkout, kind: Deployment, manager: argocd, replicas: 2, image: agnhost,
+     expose: ingress, configmaps: 1, hpa: true, source: {created: 300, changed: 5},
+     target: {wave: 2, created: 65, expose: httproute}}
+  - {name: promo, namespace: checkout, kind: Deployment, manager: kubectl, replicas: 0, image: pause,
+     expose: service, source: {created: 610, changed: 600}}
+  # catalog
+  - {name: search, namespace: catalog, kind: Deployment, manager: flux, replicas: 2, image: pause,
+     expose: service, configmaps: 2, source: {created: 250, changed: 20},
+     target: {wave: 3, created: 20, manager: argocd, drift: replicas}}
+  - {name: images, namespace: catalog, kind: Deployment, manager: flux, replicas: 1, image: pause,
+     storage: 1Gi, source: {created: 350}}
+  - {name: feed, namespace: catalog, kind: CronJob, manager: flux, image: pause,
+     source: {created: 200}, target: {wave: 3, created: 18, manager: argocd}}
+  # auth (platform)
+  - {name: sso, namespace: auth, kind: Deployment, manager: argocd, replicas: 2, image: agnhost,
+     expose: route, secrets: 2, source: {created: 800, changed: 90},
+     target: {wave: 1, created: 140, expose: httproute}}
+  - {name: tokens, namespace: auth, kind: Deployment, manager: argocd, replicas: 1, image: pause,
+     secrets: 1, source: {created: 790}, target: {wave: 1, created: 138}}
+  # data (stateful, operator)
+  - {name: postgres, namespace: data, kind: StatefulSet, manager: operator, replicas: 1, image: pause,
+     storage: 2Gi, secrets: 1, source: {created: 900, changed: 30}}
+  - {name: kafka, namespace: data, kind: StatefulSet, manager: helm, replicas: 1, image: pause,
+     storage: 1Gi, source: {created: 650}}
+  - {name: db-proxy, namespace: data, kind: Deployment, manager: operator, replicas: 1, image: pause,
+     expose: service, source: {created: 900}}
+  # legacy-portal (OpenShift DeploymentConfig + Route, never migrated)
+  - {name: portal, namespace: legacy-portal, kind: DeploymentConfig, manager: kubectl, replicas: 1,
+     image: agnhost, expose: route, configmaps: 1, secrets: 1, legacy_token: true,
+     source: {created: 1100, changed: 400}}
+  - {name: batch-legacy, namespace: legacy-portal, kind: DeploymentConfig, manager: kubectl, replicas: 0,
+     image: pause, source: {created: 1000, changed: 980}}
+  - {name: bare-debug, namespace: legacy-portal, kind: Pod, manager: kubectl, image: pause,
+     source: {created: 150}}
+  # new in the target only
+  - {name: fraud, namespace: payments, kind: Deployment, manager: argocd, replicas: 1, image: pause,
+     expose: httproute, target: {wave: new, created: 10}}
+  - {name: recs, namespace: catalog, kind: Deployment, manager: argocd, replicas: 1, image: pause,
+     expose: service, target: {wave: new, created: 8}}

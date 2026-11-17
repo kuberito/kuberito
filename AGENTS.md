@@ -1,0 +1,83 @@
+---
+type: guide
+summary: "Contrato de contexto do repo kuberito para agentes: lab Go (MIT) com dois clusters kind (source OpenShift simulado, target EKS simulado), cenário de migração declarativo e datas retroativas gravadas no etcd; verdade-base do e2e do kubestrata."
+updated: 2026-11-17
+tags: [agents, kubernetes, lab, migration]
+---
+
+# AGENTS.md — kuberito
+
+> Contrato de contexto para agentes (LLM) e para o operador.
+> Objetivo: sessão fria → produtiva em < 2 min.
+> Atualize "Estado atual" ao encerrar qualquer sessão de trabalho relevante.
+> Data plane transversal: `~/Tarscase/workspacePessoal/leosavio-org`
+> (`knowledge/registry/repos.json`, `knowledge/intent/`, `guide-for-ai.md`).
+> Frente no data plane: `leosavio-org/knowledge/work/kubestrata.md` (o lab é parte dela).
+
+## O que é
+
+CLI em Go, MIT, repo `leosavio/kuberito` (**privado** até a v0.1.0, depois público). Cria dois
+clusters kind sobre qualquer engine Docker, `kuberito-source` (OpenShift simulado) e
+`kuberito-target` (EKS simulado), aplica um cenário de migração declarativo e grava datas de
+criação no passado direto no etcd. Serve ao e2e do `kubestrata` e a cursos.
+
+## Stack e arquitetura
+
+| Componente | Tecnologia | Nota |
+|---|---|---|
+| `internal/scenario` | YAML embutido + planner | `Build(side, profile, now)` determinístico; perfis `mini`/`full` com apps de enchimento por semente |
+| `internal/lab` | `sigs.k8s.io/kind` v0.33 como biblioteca | node `kindest/node:v1.37.0` fixado por digest; etcd publicado em porta loopback livre; kubeconfig isolado `~/.kuberito/kubeconfig` |
+| `internal/seed` | client-go dynamic | server-side apply com field managers simulados (helm, argocd-controller, kustomize-controller, kubectl-client-side-apply, kuberito-operator); segunda mudança por merge patch |
+| `internal/age` | etcd client v3.7 + protobuf do apimachinery | reescreve `creationTimestamp` e `managedFields`; txn por mod revision; `Verify` relê pela API |
+| `internal/cli` | Cobra + Fang v2 + Lip Gloss v2 | `up`, `status`, `env`, `shell`, `stop`, `start`, `down --yes` |
+
+## Estado atual (onde parei)
+
+> Última atualização: 2026-11-17
+
+1ª sessão: lab funcionando de ponta a ponta. `up --profile full` do zero em 91 s (imagem do node em
+cache): 324/155 objetos, 79/44 pods, 1,28/0,96 GiB de memória nos nodes; envelhecimento 472/230
+chaves no etcd, 0 datas divergentes na releitura pela API. E2e com o `kubestrata collect`: 318 e
+151 objetos conferidos contra a verdade-base, 0 divergência de data e de manager, 0 vazamento do
+segredo de demonstração (texto e base64), da annotation last-applied e do account id do ARN.
+
+## Próximos passos
+
+- [ ] Teste de integração automatizado (`go test -tags lab`) que sobe o lab e roda o e2e
+- [ ] CI (lint + testes unitários) e release v0.1.0; docs de comunidade; tornar público
+- [ ] Avaliar perfil com mais de um node por cluster (drain, PDB, zonas)
+
+## Comandos essenciais
+
+```sh
+make check                      # gofmt + vet + staticcheck (se instalado) + test -race + build
+make up                         # build + kuberito up (perfil mini)
+bin/kuberito up --profile full  # cenário maior
+bin/kuberito status
+eval "$(bin/kuberito env)"      # ou: bin/kuberito shell
+make down                       # kuberito down --yes
+```
+
+## Fontes de verdade locais
+
+| Artefato | Caminho |
+|---|---|
+| Cenário padrão | internal/scenario/scenarios/migration.yaml |
+| CRDs simuladas | internal/scenario/crds/ |
+| Guia OpenShift → Kubernetes | docs/openshift-to-kubernetes.md (+ `.pt-BR.md`) |
+| Verdade-base gerada | ~/.kuberito/truth/{source,target}.json (fora do repo) |
+| ADRs / Tech debt | docs/adr/ e docs/tech-debt.md (a criar no primeiro caso) |
+
+## Guardrails
+
+- Só clusters kind criados pelo próprio lab (`kuberito-source`, `kuberito-target`). Nunca escrever
+  em etcd ou API de outro cluster.
+- Nunca escrever no `~/.kube/config`: o kind recebe um kubeconfig temporário e o lab usa o próprio.
+- etcd do lab só em `127.0.0.1`; certificados em `~/.kuberito/etcd/` com `0600`.
+- Valores "secretos" do cenário são fictícios (`kuberito-demo-not-a-secret`, conta `000000000000`)
+  e existem para provar a sanitização de ferramentas de inventário.
+- `down` exige `--yes`.
+- Idioma (operador, 2026-11-17): inglês principal em código, contextos, cenário e docs; tradução
+  em `*.pt-BR.md` separado. AGENTS.md e ADRs em PT-BR.
+- Licença: MIT (`LICENSE`). OrbStack: licença pessoal só para uso pessoal; o lab é agnóstico de
+  engine Docker (Colima como caminho grátis para uso comercial).
