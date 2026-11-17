@@ -41,10 +41,17 @@ chaves no etcd, 0 datas divergentes na releitura pela API. E2e com o `kubestrata
 151 objetos conferidos contra a verdade-base, 0 divergência de data e de manager, 0 vazamento do
 segredo de demonstração (texto e base64), da annotation last-applied e do account id do ARN.
 
+2ª rodada (mesmo dia): `make lab-test` / `make lab-test-restart` (`test/lab`, tag `lab`) conferem
+o lab contra a verdade-base, incluindo stop/start dos nodes (datas mantidas, API pronta em ~7 s).
+CronJobs agora terminam `Succeeded` (o envelhecimento dispara a execução perdida); re-run do `up`
+aplica mudanças do cenário em objetos `kubectl` (Pod avulso fica como está). CI (`ci.yml`): lint,
+testes e o lab real no `ubuntu-24.04` com restart, verde. Release v0.1.0 por `release.yml`
+(quatro pacotes + checksums; cosign só quando o repo for público). Colima e Docker Desktop: issue #1.
+
 ## Próximos passos
 
-- [ ] Teste de integração automatizado (`go test -tags lab`) que sobe o lab e roda o e2e
-- [ ] CI (lint + testes unitários) e release v0.1.0; docs de comunidade; tornar público
+- [ ] Issue #1: testar no Colima e no Docker Desktop
+- [ ] Tornar o repo público (decisão do operador); depois macOS no CI e assinatura cosign
 - [ ] Avaliar perfil com mais de um node por cluster (drain, PDB, zonas)
 
 ## Comandos essenciais
