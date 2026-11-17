@@ -24,6 +24,11 @@ idade no destino.
   Colima é MIT.
 - Go 1.27 para compilar. kind e kubectl são opcionais: o kuberito embute o kind como biblioteca.
 
+## Instalação
+
+Baixe o pacote da sua plataforma na [página de releases](https://github.com/leosavio/kuberito/releases)
+e confira com `sha256sum -c --ignore-missing checksums.txt`, ou compile do fonte com `make build`.
+
 ## Início rápido
 
 ```sh
@@ -66,6 +71,14 @@ namespaces, Helm, Argo CD, Flux, `kubectl` e um operator. Use `--scenario arquiv
 Para quem vem do OpenShift, [docs/openshift-to-kubernetes.pt-BR.md](docs/openshift-to-kubernetes.pt-BR.md)
 relaciona cada objeto OpenShift do lab ao equivalente no Kubernetes.
 
+## Testes
+
+```sh
+make check              # testes unitários, sem cluster
+make up && make lab-test          # lab rodando conferido contra a verdade-base
+make lab-test-restart             # o mesmo, mais um stop e start dos dois nodes
+```
+
 ## Limitações
 
 - Os tipos do OpenShift e da Gateway API são **simulados** com CRDs mínimas e sem controllers:
@@ -73,6 +86,11 @@ relaciona cada objeto OpenShift do lab ao equivalente no Kubernetes.
   deployer do OpenShift criaria.
 - Os Ingresses não têm ingress controller, e os Gateways não têm gateway controller.
 - Um node por cluster. Só clusters kind, nunca os seus clusters reais.
+- Testado no macOS arm64 com OrbStack e no Linux amd64 no CI. Colima e Docker Desktop ainda não
+  foram testados ([issue #1](https://github.com/leosavio/kuberito/issues/1)).
+
+Veja também [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md), [SECURITY.md](SECURITY.md) e
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Licença
 

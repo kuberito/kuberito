@@ -530,10 +530,16 @@ func (b *builder) app(a App, sd Side) {
 			expose = "headless"
 		}
 	case "CronJob":
+		// Aging moves creationTimestamp into the past, so the CronJob controller runs the missed
+		// schedule right away. The job must finish: agnhost prints its help and exits 0.
+		container["image"] = ImageAgnhost
+		container["args"] = []any{"--help"}
+		delete(container, "ports")
 		podSpec["restartPolicy"] = "Never"
 		cj := obj("batch/v1", "CronJob", ns, a.Name, labels())
-		cj.Object["spec"] = map[string]any{"schedule": "0 3 * * *", "jobTemplate": map[string]any{
-			"spec": map[string]any{"template": template}}}
+		cj.Object["spec"] = map[string]any{"schedule": "0 3 * * *", "successfulJobsHistoryLimit": int64(1),
+			"failedJobsHistoryLimit": int64(1), "jobTemplate": map[string]any{
+				"spec": map[string]any{"backoffLimit": int64(0), "template": template}}}
 		put(cj, "batch", "v1", "cronjobs", 4, withChange)
 	case "Pod":
 		p := obj("v1", "Pod", ns, a.Name, merge(labels(), podLabels))

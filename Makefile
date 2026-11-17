@@ -1,4 +1,4 @@
-.PHONY: build test vet fmt fmt-fix lint check tidy up status down
+.PHONY: build test vet fmt fmt-fix lint check tidy up status down lab-test lab-test-restart
 
 BIN := bin/kuberito
 
@@ -26,11 +26,21 @@ tidy:
 	go mod tidy
 
 # Lab lifecycle through the built binary (needs a Docker engine: OrbStack, Colima, Docker Desktop).
+PROFILE ?= mini
+
 up: build
-	$(BIN) up
+	$(BIN) up --profile $(PROFILE)
 
 status: build
 	$(BIN) status
 
 down: build
 	$(BIN) down --yes
+
+# Checks a running lab against its truth files (skips when no lab is up).
+lab-test:
+	go test -tags lab -count=1 -v ./test/lab/
+
+# Same, plus a stop/start of both nodes (about a minute).
+lab-test-restart:
+	KUBERITO_TEST_RESTART=1 go test -tags lab -count=1 -v -timeout 10m ./test/lab/

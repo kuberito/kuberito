@@ -4,6 +4,7 @@ package seed
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -89,10 +90,20 @@ func applyOne(ctx context.Context, dyn dynamic.Interface, o *scenario.Object) (*
 	c := client(dyn, o)
 	if o.Create {
 		got, err := c.Create(ctx, o.Obj, metav1.CreateOptions{FieldManager: o.FieldManager})
-		if apierrors.IsAlreadyExists(err) {
+		if !apierrors.IsAlreadyExists(err) {
+			return got, err
+		}
+		// Re-run: patch like `kubectl apply` would, same manager, so scenario changes land.
+		// A bare Pod's spec is immutable: it is left as it is.
+		if o.Obj.GetKind() == "Pod" {
 			return c.Get(ctx, o.Obj.GetName(), metav1.GetOptions{})
 		}
-		return got, err
+		body, err := json.Marshal(o.Obj.Object)
+		if err != nil {
+			return nil, err
+		}
+		return c.Patch(ctx, o.Obj.GetName(), types.MergePatchType, body,
+			metav1.PatchOptions{FieldManager: o.FieldManager})
 	}
 	return c.Apply(ctx, o.Obj.GetName(), o.Obj, metav1.ApplyOptions{FieldManager: o.FieldManager, Force: true})
 }

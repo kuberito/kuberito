@@ -24,6 +24,12 @@ the target.
   license. Colima is MIT-licensed.
 - Go 1.27 to build. kind and kubectl are optional: kuberito embeds kind as a library.
 
+## Install
+
+Download the archive for your platform from the
+[releases page](https://github.com/leosavio/kuberito/releases) and check it with
+`sha256sum -c --ignore-missing checksums.txt`, or build from source with `make build`.
+
 ## Quick start
 
 ```sh
@@ -66,6 +72,14 @@ namespaces, Helm, Argo CD, Flux, `kubectl` and an operator. Use `--scenario file
 own. For OpenShift users, [docs/openshift-to-kubernetes.md](docs/openshift-to-kubernetes.md) maps
 each OpenShift object of the lab to its Kubernetes counterpart.
 
+## Testing
+
+```sh
+make check              # unit tests, no cluster
+make up && make lab-test          # a running lab against its truth files
+make lab-test-restart             # same, plus a stop and start of both nodes
+```
+
 ## Limitations
 
 - OpenShift and Gateway API types are **simulated** with minimal CRDs and no controllers: there
@@ -73,6 +87,11 @@ each OpenShift object of the lab to its Kubernetes counterpart.
   that the OpenShift deployer would create.
 - Ingress objects have no ingress controller, and Gateways have no gateway controller.
 - One node per cluster. Only kind clusters, never your real clusters.
+- Tested on macOS arm64 with OrbStack and on Linux amd64 in CI. Colima and Docker Desktop are not
+  tested yet ([issue #1](https://github.com/leosavio/kuberito/issues/1)).
+
+See also [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and
+[CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
