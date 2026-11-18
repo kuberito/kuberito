@@ -1,5 +1,9 @@
 # kuberito
 
+[![CI](https://github.com/leosavio/kuberito/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/leosavio/kuberito/actions/workflows/ci.yml?query=branch%3Amain)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
+[![Go 1.27](https://img.shields.io/badge/go-1.27-00ADD8)](go.mod)
+
 [Português](README.pt-BR.md)
 
 > **Status: pre-release.** Built as the test lab of [kubestrata](https://github.com/leosavio/kubestrata)
@@ -16,6 +20,33 @@ Objects get **creation dates in the past** (up to 3 years), written directly in 
 inventories and dashboards look like real, aged clusters. Each wave appears as a band of ages in
 the target.
 
+## Quick start
+
+```sh
+git clone https://github.com/leosavio/kuberito && cd kuberito
+make build && export PATH="$PWD/bin:$PATH"   # or unpack the v0.1.0 archive from the releases page
+kuberito up                                   # two clusters, scenario seeded and aged (~90 s, node image cached)
+eval "$(kuberito env)"                        # KUBECONFIG=~/.kuberito/kubeconfig in this shell
+kubectl --context kuberito-source -n legacy-portal get dc,rc,pods,route   # AGE in years, not seconds
+```
+
+Next: [backdate your own deployment](docs/tutorial-backdate.md), step by step (needs a build
+from `main`: `kuberito age` is not in v0.1.0).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `kuberito up [--profile mini\|full] [--scenario file]` | Creates both clusters if needed, seeds the scenario and backdates it. Idempotent |
+| `kuberito status` | Clusters, pods and node memory per context |
+| `kuberito age <kind>/<name> --side source\|target --created <time> [--changed <time>]` | Backdates one object and what its controllers made, then reads the dates back ([tutorial](docs/tutorial-backdate.md)) |
+| `kuberito env` | Prints the `KUBECONFIG` export: `eval "$(kuberito env)"` |
+| `kuberito shell` | Opens a subshell that sees only the lab kubeconfig; `exit` returns |
+| `kuberito stop` / `kuberito start` | Stops the nodes keeping their state / starts them again |
+| `kuberito down --yes` | Deletes both clusters and the lab files |
+
+kuberito never writes to `~/.kube/config`.
+
 ## Requirements
 
 - macOS on Apple silicon (other platforms are not tested yet)
@@ -29,21 +60,6 @@ the target.
 Download the archive for your platform from the
 [releases page](https://github.com/leosavio/kuberito/releases) and check it with
 `sha256sum -c --ignore-missing checksums.txt`, or build from source with `make build`.
-
-## Quick start
-
-```sh
-make build
-bin/kuberito up                 # two clusters, scenario seeded and aged (~90 s with a cached node image)
-eval "$(bin/kuberito env)"      # KUBECONFIG=~/.kuberito/kubeconfig for this shell
-kubectl --context kuberito-source -n legacy-portal get dc,rc,pods,route
-bin/kuberito status             # pods and node memory per cluster
-bin/kuberito stop               # keep state, free memory; `start` brings it back
-bin/kuberito down --yes         # delete everything
-```
-
-`kuberito shell` opens a subshell that sees only the lab kubeconfig; `exit` returns to your
-normal contexts. kuberito never writes to `~/.kube/config`.
 
 ## Profiles (measured on an M4, kind node image cached)
 
@@ -65,6 +81,10 @@ the plan.
 Each run of `up` writes the expected inventory to `~/.kuberito/truth/<side>.json` (ID, creation
 and change time, manager, wave), the ground truth for end-to-end tests of inventory tools.
 
+`kuberito age` runs the same code on one object you created yourself, plus the ReplicaSets,
+ReplicationControllers, Jobs, Pods, claims and volumes that its controllers made. Before writing,
+it checks that the etcd it reaches and the API belong to the same lab cluster.
+
 ## Scenario
 
 The default scenario is embedded (`internal/scenario/scenarios/migration.yaml`): five teams, six
@@ -76,9 +96,12 @@ each OpenShift object of the lab to its Kubernetes counterpart.
 
 ```sh
 make check              # unit tests, no cluster
-make up && make lab-test          # a running lab against its truth files
+make up && make lab-test          # a running lab against its truth files, plus `age` on a throwaway namespace
 make lab-test-restart             # same, plus a stop and start of both nodes
 ```
+
+The `age` lab test creates the namespace `kuberito-age-test`, ages a deployment in it and deletes
+it at the end.
 
 ## Limitations
 

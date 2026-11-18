@@ -11,7 +11,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// SchemaVersion of the JSON documents kuberito writes (truth files).
+// SchemaVersion of the truth files (~/.kuberito/truth/<side>.json). The age report has its own,
+// AgeSchemaVersion.
 const SchemaVersion = 1
 
 // NewRoot builds the command tree.
@@ -27,7 +28,7 @@ func NewRoot(version string) *cobra.Command {
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
-	root.AddCommand(newUpCmd(), newStatusCmd(), newEnvCmd(), newShellCmd(), newDownCmd(),
+	root.AddCommand(newUpCmd(), newStatusCmd(), newAgeCmd(), newEnvCmd(), newShellCmd(), newDownCmd(),
 		newDockerCmd("stop", "Stop both clusters, keeping their state"),
 		newDockerCmd("start", "Start both clusters again"))
 	return root

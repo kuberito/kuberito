@@ -1,7 +1,7 @@
 ---
 type: guide
 summary: "Contrato de contexto do repo kuberito para agentes: lab Go (MIT) com dois clusters kind (source OpenShift simulado, target EKS simulado), cenário de migração declarativo e datas retroativas gravadas no etcd; verdade-base do e2e do kubestrata."
-updated: 2026-11-17
+updated: 2026-11-18
 tags: [agents, kubernetes, lab, migration]
 ---
 
@@ -28,12 +28,12 @@ criação no passado direto no etcd. Serve ao e2e do `kubestrata` e a cursos.
 | `internal/scenario` | YAML embutido + planner | `Build(side, profile, now)` determinístico; perfis `mini`/`full` com apps de enchimento por semente |
 | `internal/lab` | `sigs.k8s.io/kind` v0.33 como biblioteca | node `kindest/node:v1.37.0` fixado por digest; etcd publicado em porta loopback livre; kubeconfig isolado `~/.kuberito/kubeconfig` |
 | `internal/seed` | client-go dynamic | server-side apply com field managers simulados (helm, argocd-controller, kustomize-controller, kubectl-client-side-apply, kuberito-operator); segunda mudança por merge patch |
-| `internal/age` | etcd client v3.7 + protobuf do apimachinery | reescreve `creationTimestamp` e `managedFields`; txn por mod revision; `Verify` relê pela API |
-| `internal/cli` | Cobra + Fang v2 + Lip Gloss v2 | `up`, `status`, `env`, `shell`, `stop`, `start`, `down --yes` |
+| `internal/age` | etcd client v3.7 + protobuf do apimachinery | reescreve `creationTimestamp` e `managedFields`; txn por mod revision; `Targets` (cenário) e `ObjectTargets` (um objeto + cadeia de owners) dividem as regras de horário dos filhos; `Check` relê pela API; `SameCluster` compara o UID do `kube-system` no etcd e na API |
+| `internal/cli` | Cobra + Fang v2 + Lip Gloss v2 | `up`, `status`, `age`, `env`, `shell`, `stop`, `start`, `down --yes`; `RunAge` é o caminho comum do comando e do teste de lab |
 
 ## Estado atual (onde parei)
 
-> Última atualização: 2026-11-17
+> Última atualização: 2026-11-18
 
 1ª sessão: lab funcionando de ponta a ponta. `up --profile full` do zero em 91 s (imagem do node em
 cache): 324/155 objetos, 79/44 pods, 1,28/0,96 GiB de memória nos nodes; envelhecimento 472/230
@@ -48,11 +48,34 @@ aplica mudanças do cenário em objetos `kubectl` (Pod avulso fica como está). 
 testes e o lab real no `ubuntu-24.04` com restart, verde. Release v0.1.0 por `release.yml`
 (quatro pacotes + checksums; cosign só quando o repo for público). Colima e Docker Desktop: issue #1.
 
+3ª rodada (2026-11-18, não commitada pelo agente): comando `kuberito age <kind>/<nome> --side
+--created [--changed] [--no-children] [--format text|json]`. Resolve o kind por discovery
+(RESTMapper + short names), segue a cadeia de `ownerReferences` (ReplicaSet, ReplicationController,
+Job, Pod; claims e PVs de StatefulSet), grava no etcd pelo mesmo `Apply` do `up` e relê pela API;
+sai ≠ 0 quando uma data planejada não aparece. Só no lab: API em loopback, estado e certificados do
+`up`, mesmo UID do `kube-system` no etcd e na API (recusa verificada com a porta do etcd do target
+apontada para o source). Mudança de comportamento no `retime`: objeto com uma única entrada de
+`managedFields` fora de status recebe o horário de change nela (caso `kubectl create`; o cenário
+sempre tem duas entradas). Tutorial `docs/tutorial-backdate.md` (+ `.pt-BR.md`) executado de ponta a
+ponta no lab; README com badges (CI nativo, MIT e Go estáticos), início rápido de 4 comandos e
+tabela de comandos. Teste de lab `TestAgeDeployment` (namespace `kuberito-age-test`, apagado no fim).
+
+Passe de correções da revisão (2026-11-18, não commitado): datas absolutas só de 1970-01-01 em
+diante e a até 36500 dias de agora; JSON do `age` com `role` `root`/`child` e `AgeSchemaVersion`
+próprio (separado do `SchemaVersion` das truth files); testes unitários da releitura com data
+divergente (`readBack` → `Problems()`/`Err()`, cliente dinâmico fake) e da recusa do `SameCluster`
+(`sameUID` com Namespace em protobuf, sem etcd); `TestAgeDeployment` apaga um `kuberito-age-test`
+residual antes de esperar. Tutorial: "Why this needs etcd" fala só do `creationTimestamp`, e uma
+nota explica que rodar o `age` de novo depois de um rollout dá a mesma data a todos os ReplicaSets
+(alternativa: `--no-children` no deployment e `age replicaset/<mais novo>` à parte, verificada no lab).
+
 ## Próximos passos
 
+- [ ] Release v0.2.0 com o `age` (o tutorial pede build da `main` até lá)
 - [ ] Issue #1: testar no Colima e no Docker Desktop
 - [ ] Tornar o repo público (decisão do operador); depois macOS no CI e assinatura cosign
 - [ ] Avaliar perfil com mais de um node por cluster (drain, PDB, zonas)
+- [ ] `age`: seguir objetos de operator (owner = custom resource) se algum curso pedir
 
 ## Comandos essenciais
 
@@ -61,6 +84,7 @@ make check                      # gofmt + vet + staticcheck (se instalado) + tes
 make up                         # build + kuberito up (perfil mini)
 bin/kuberito up --profile full  # cenário maior
 bin/kuberito status
+bin/kuberito age deployment/demo -n kuberito-tutorial --side source --created 400d --changed 30d
 eval "$(bin/kuberito env)"      # ou: bin/kuberito shell
 make down                       # kuberito down --yes
 ```
@@ -72,6 +96,7 @@ make down                       # kuberito down --yes
 | Cenário padrão | internal/scenario/scenarios/migration.yaml |
 | CRDs simuladas | internal/scenario/crds/ |
 | Guia OpenShift → Kubernetes | docs/openshift-to-kubernetes.md (+ `.pt-BR.md`) |
+| Tutorial de data retroativa (`age`) | docs/tutorial-backdate.md (+ `.pt-BR.md`) |
 | Verdade-base gerada | ~/.kuberito/truth/{source,target}.json (fora do repo) |
 | ADRs / Tech debt | docs/adr/ e docs/tech-debt.md (a criar no primeiro caso) |
 

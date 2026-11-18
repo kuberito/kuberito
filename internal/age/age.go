@@ -62,7 +62,8 @@ type Target struct {
 	Created, Changed      time.Time
 }
 
-func (t Target) id() string { return scenario.ObjectID(t.Group, t.Kind, t.NS, t.Name) }
+// ID is group/Kind/ns/name, the identity of the truth files and kubestrata.
+func (t Target) ID() string { return scenario.ObjectID(t.Group, t.Kind, t.NS, t.Name) }
 
 // Result counts what happened.
 type Result struct {
@@ -77,8 +78,8 @@ func Targets(ctx context.Context, dyn dynamic.Interface, p *scenario.Plan) ([]Ta
 	var out []Target
 	seen := map[string]bool{}
 	add := func(t Target) {
-		if !seen[t.id()] {
-			seen[t.id()] = true
+		if !seen[t.ID()] {
+			seen[t.ID()] = true
 			out = append(out, t)
 		}
 	}
@@ -99,7 +100,7 @@ func Targets(ctx context.Context, dyn dynamic.Interface, p *scenario.Plan) ([]Ta
 	for _, k := range []schema.GroupVersionResource{
 		{Group: "apps", Version: "v1", Resource: "replicasets"},
 		{Version: "v1", Resource: "pods"},
-		{Version: "v1", Resource: "persistentvolumeclaims"},
+		gvrPVC,
 	} {
 		l, err := dyn.Resource(k).List(ctx, sel)
 		if err != nil {
@@ -110,13 +111,11 @@ func Targets(ctx context.Context, dyn dynamic.Interface, p *scenario.Plan) ([]Ta
 			if !ok {
 				continue
 			}
-			t := Target{Group: k.Group, Kind: u.GetKind(), NS: u.GetNamespace(), Name: u.GetName(), Created: at.Rollout}
-			if u.GetKind() == "Pod" {
-				t.Created = at.Rollout.Add(2 * time.Minute)
-			}
+			t := Target{Group: k.Group, Kind: u.GetKind(), NS: u.GetNamespace(), Name: u.GetName(),
+				Created: childCreated(u.GetKind(), at.Rollout)}
 			if u.GetKind() == "PersistentVolumeClaim" {
 				t.Created = at.Created
-				if pc, ok := seenCreated(out, t.id()); ok {
+				if pc, ok := seenCreated(out, t.ID()); ok {
 					t.Created = pc
 				}
 				pvcCreated[u.GetNamespace()+"/"+u.GetName()] = t.Created
@@ -124,41 +123,24 @@ func Targets(ctx context.Context, dyn dynamic.Interface, p *scenario.Plan) ([]Ta
 			add(t)
 		}
 	}
-	pvs, err := dyn.Resource(schema.GroupVersionResource{Version: "v1", Resource: "persistentvolumes"}).List(ctx, metav1.ListOptions{})
+	vols, err := volumeChildren(ctx, dyn, pvcCreated)
 	if err != nil {
 		return nil, err
 	}
-	for _, u := range pvs.Items {
-		ns, _, _ := unstructuredString(u.Object, "spec", "claimRef", "namespace")
-		name, _, _ := unstructuredString(u.Object, "spec", "claimRef", "name")
-		if t, ok := pvcCreated[ns+"/"+name]; ok {
-			add(Target{Kind: "PersistentVolume", Name: u.GetName(), Created: t.Add(time.Minute)})
-		}
+	for _, v := range vols {
+		add(Target{Kind: "PersistentVolume", Name: v.obj.GetName(), Created: v.created})
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].id() < out[j].id() })
+	sort.Slice(out, func(i, j int) bool { return out[i].ID() < out[j].ID() })
 	return out, nil
 }
 
 func seenCreated(ts []Target, id string) (time.Time, bool) {
 	for _, t := range ts {
-		if t.id() == id {
+		if t.ID() == id {
 			return t.Created, true
 		}
 	}
 	return time.Time{}, false
-}
-
-func unstructuredString(obj map[string]any, keys ...string) (string, bool, error) {
-	cur := any(obj)
-	for _, k := range keys {
-		m, ok := cur.(map[string]any)
-		if !ok {
-			return "", false, nil
-		}
-		cur = m[k]
-	}
-	s, ok := cur.(string)
-	return s, ok, nil
 }
 
 // Apply writes the target times into etcd.
@@ -185,7 +167,7 @@ func Apply(ctx context.Context, cli *clientv3.Client, targets []Target) (Result,
 			}
 			ok, err := ageKey(ctx, cli, codec, key, t)
 			if err != nil {
-				res.Failed = append(res.Failed, t.id()+": "+err.Error())
+				res.Failed = append(res.Failed, t.ID()+": "+err.Error())
 				done = true
 				break
 			}
@@ -196,7 +178,7 @@ func Apply(ctx context.Context, cli *clientv3.Client, targets []Target) (Result,
 			}
 		}
 		if !done {
-			res.NotFound = append(res.NotFound, t.id())
+			res.NotFound = append(res.NotFound, t.ID())
 		}
 	}
 	return res, nil
@@ -297,6 +279,8 @@ func str(v any) string {
 
 // retime gives the oldest non-status entry the creation time and later entries the change time
 // (one minute after creation when there is no planned change), so the creator stays unambiguous.
+// A lone entry records both the creation and its manager's last write, so it takes the change
+// time when there is one (`kubectl create` followed by nothing but status updates).
 func retime(mf []metav1.ManagedFieldsEntry, t Target) []metav1.ManagedFieldsEntry {
 	idx := []int{}
 	for i, e := range mf {
@@ -317,7 +301,7 @@ func retime(mf []metav1.ManagedFieldsEntry, t Target) []metav1.ManagedFieldsEntr
 	}
 	for n, i := range idx {
 		tm := later
-		if n == 0 {
+		if n == 0 && (len(idx) > 1 || t.Changed.IsZero()) {
 			tm = t.Created
 		}
 		mt := metav1.NewTime(tm)
@@ -330,31 +314,18 @@ func retime(mf []metav1.ManagedFieldsEntry, t Target) []metav1.ManagedFieldsEntr
 // creationTimestamp is not the planned one. The API server watch cache can lag a moment behind
 // etcd, so mismatches are retried for a few seconds.
 func Verify(ctx context.Context, dyn dynamic.Interface, p *scenario.Plan) ([]string, error) {
-	deadline := time.Now().Add(15 * time.Second)
-	for {
-		var bad []string
-		for _, o := range p.Objects {
-			if o.Resource == "customresourcedefinitions" {
-				continue
-			}
-			r := dyn.Resource(schema.GroupVersionResource{Group: o.Group, Version: o.Version, Resource: o.Resource})
-			var c dynamic.ResourceInterface = r
-			if o.Namespaced {
-				c = r.Namespace(o.Obj.GetNamespace())
-			}
-			u, err := c.Get(ctx, o.Obj.GetName(), metav1.GetOptions{})
-			if err != nil {
-				bad = append(bad, o.ID()+": "+err.Error())
-				continue
-			}
-			if !u.GetCreationTimestamp().Time.Equal(o.Created) {
-				bad = append(bad, fmt.Sprintf("%s: created %s, want %s", o.ID(),
-					u.GetCreationTimestamp().UTC().Format(time.RFC3339), o.Created.Format(time.RFC3339)))
-			}
+	var want []Expect
+	for _, o := range p.Objects {
+		if o.Resource == "customresourcedefinitions" {
+			continue
 		}
-		if len(bad) == 0 || time.Now().After(deadline) {
-			return bad, nil
+		ns := ""
+		if o.Namespaced {
+			ns = o.Obj.GetNamespace()
 		}
-		time.Sleep(time.Second)
+		want = append(want, Expect{ID: o.ID(), Resource: schema.GroupVersionResource{Group: o.Group, Version: o.Version,
+			Resource: o.Resource}, NS: ns, Name: o.Obj.GetName(), Created: o.Created})
 	}
+	_, bad := Check(ctx, dyn, want, 15*time.Second)
+	return bad, nil
 }
