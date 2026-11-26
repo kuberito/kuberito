@@ -27,6 +27,6 @@ kubectl --context kuberito-source -n auth get route sso -o yaml
 kubectl --context kuberito-target -n auth get httproute sso -o yaml
 ```
 
-Com o [kubestrata](https://github.com/leosavio/kubestrata), `kubestrata collect -c kuberito-source`
+Com o [kubestrata](https://github.com/kubestrata/kubestrata), `kubestrata collect -c kuberito-source`
 mostra o source como `openshift` (sinais `group route.openshift.io`, `providerID kind://`) e marca
 os DeploymentConfigs e os Ingresses `nginx` como fim de vida.

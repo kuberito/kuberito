@@ -14,9 +14,9 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/dynamic"
 
-	"github.com/leosavio/kuberito/internal/lab"
-	"github.com/leosavio/kuberito/internal/scenario"
-	"github.com/leosavio/kuberito/internal/seed"
+	"github.com/kuberito/kuberito/internal/lab"
+	"github.com/kuberito/kuberito/internal/scenario"
+	"github.com/kuberito/kuberito/internal/seed"
 )
 
 func newStatusCmd() *cobra.Command {

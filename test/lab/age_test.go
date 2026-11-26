@@ -13,9 +13,9 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/dynamic"
 
-	"github.com/leosavio/kuberito/internal/age"
-	"github.com/leosavio/kuberito/internal/cli"
-	"github.com/leosavio/kuberito/internal/scenario"
+	"github.com/kuberito/kuberito/internal/age"
+	"github.com/kuberito/kuberito/internal/cli"
+	"github.com/kuberito/kuberito/internal/scenario"
 )
 
 // ageNS is created and deleted by TestAgeDeployment; nothing else uses it.

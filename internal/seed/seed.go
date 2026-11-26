@@ -17,7 +17,7 @@ import (
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 
-	"github.com/leosavio/kuberito/internal/scenario"
+	"github.com/kuberito/kuberito/internal/scenario"
 )
 
 // RESTConfig builds a client config for one context of the lab kubeconfig.

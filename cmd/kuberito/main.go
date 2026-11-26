@@ -6,7 +6,7 @@ import (
 	"os"
 	"runtime/debug"
 
-	"github.com/leosavio/kuberito/internal/cli"
+	"github.com/kuberito/kuberito/internal/cli"
 )
 
 // version is set by the release build (-ldflags "-X main.version=vX.Y.Z").

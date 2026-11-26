@@ -1,4 +1,4 @@
-module github.com/leosavio/kuberito
+module github.com/kuberito/kuberito
 
 go 1.27.1
 

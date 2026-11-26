@@ -16,7 +16,7 @@ tags: [agents, kubernetes, lab, migration]
 
 ## O que é
 
-CLI em Go, MIT, repo `leosavio/kuberito` (**privado** até a v0.1.0, depois público). Cria dois
+CLI em Go, MIT, repo `kuberito/kuberito` (**privado** até a v0.1.0, depois público). Cria dois
 clusters kind sobre qualquer engine Docker, `kuberito-source` (OpenShift simulado) e
 `kuberito-target` (EKS simulado), aplica um cenário de migração declarativo e grava datas de
 criação no passado direto no etcd. Serve ao e2e do `kubestrata` e a cursos.

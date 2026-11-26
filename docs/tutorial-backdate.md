@@ -165,7 +165,7 @@ which the rule above ignores.
 
 ## 7. Optional: view it with kubestrata
 
-With [kubestrata](https://github.com/leosavio/kubestrata) installed:
+With [kubestrata](https://github.com/kubestrata/kubestrata) installed:
 
 ```sh
 kubestrata collect -c kuberito-source --force

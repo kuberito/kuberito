@@ -1,12 +1,12 @@
 # kuberito
 
-[![CI](https://github.com/leosavio/kuberito/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/leosavio/kuberito/actions/workflows/ci.yml?query=branch%3Amain)
+[![CI](https://github.com/kuberito/kuberito/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kuberito/kuberito/actions/workflows/ci.yml?query=branch%3Amain)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 [![Go 1.27](https://img.shields.io/badge/go-1.27-00ADD8)](go.mod)
 
 [Português](README.pt-BR.md)
 
-> **Status: pre-release.** Built as the test lab of [kubestrata](https://github.com/leosavio/kubestrata)
+> **Status: pre-release.** Built as the test lab of [kubestrata](https://github.com/kubestrata/kubestrata)
 > and as a teaching environment. Interfaces may change.
 
 A minimal two-cluster Kubernetes lab for your laptop with a realistic **migration scenario**:
@@ -23,7 +23,7 @@ the target.
 ## Quick start
 
 ```sh
-git clone https://github.com/leosavio/kuberito && cd kuberito
+git clone https://github.com/kuberito/kuberito && cd kuberito
 make build && export PATH="$PWD/bin:$PATH"   # or unpack the v0.1.0 archive from the releases page
 kuberito up                                   # two clusters, scenario seeded and aged (~90 s, node image cached)
 eval "$(kuberito env)"                        # KUBECONFIG=~/.kuberito/kubeconfig in this shell
@@ -58,7 +58,7 @@ kuberito never writes to `~/.kube/config`.
 ## Install
 
 Download the archive for your platform from the
-[releases page](https://github.com/leosavio/kuberito/releases) and check it with
+[releases page](https://github.com/kuberito/kuberito/releases) and check it with
 `sha256sum -c --ignore-missing checksums.txt`, or build from source with `make build`.
 
 ## Profiles (measured on an M4, kind node image cached)
@@ -111,7 +111,7 @@ it at the end.
 - Ingress objects have no ingress controller, and Gateways have no gateway controller.
 - One node per cluster. Only kind clusters, never your real clusters.
 - Tested on macOS arm64 with OrbStack and on Linux amd64 in CI. Colima and Docker Desktop are not
-  tested yet ([issue #1](https://github.com/leosavio/kuberito/issues/1)).
+  tested yet ([issue #1](https://github.com/kuberito/kuberito/issues/1)).
 
 See also [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and
 [CHANGELOG.md](CHANGELOG.md).

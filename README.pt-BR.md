@@ -1,12 +1,12 @@
 # kuberito
 
-[![CI](https://github.com/leosavio/kuberito/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/leosavio/kuberito/actions/workflows/ci.yml?query=branch%3Amain)
+[![CI](https://github.com/kuberito/kuberito/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kuberito/kuberito/actions/workflows/ci.yml?query=branch%3Amain)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 [![Go 1.27](https://img.shields.io/badge/go-1.27-00ADD8)](go.mod)
 
 [English](README.md)
 
-> **Status: pré-release.** Feito como lab de teste do [kubestrata](https://github.com/leosavio/kubestrata)
+> **Status: pré-release.** Feito como lab de teste do [kubestrata](https://github.com/kubestrata/kubestrata)
 > e como ambiente de ensino. As interfaces podem mudar.
 
 Um lab Kubernetes mínimo com dois clusters no seu notebook e um **cenário de migração** realista:
@@ -23,7 +23,7 @@ idade no destino.
 ## Início rápido
 
 ```sh
-git clone https://github.com/leosavio/kuberito && cd kuberito
+git clone https://github.com/kuberito/kuberito && cd kuberito
 make build && export PATH="$PWD/bin:$PATH"   # ou descompacte o pacote da v0.1.0 da página de releases
 kuberito up                                   # dois clusters, cenário criado e envelhecido (~90 s, imagem do node em cache)
 eval "$(kuberito env)"                        # KUBECONFIG=~/.kuberito/kubeconfig neste shell
@@ -57,7 +57,7 @@ O kuberito nunca escreve no `~/.kube/config`.
 
 ## Instalação
 
-Baixe o pacote da sua plataforma na [página de releases](https://github.com/leosavio/kuberito/releases)
+Baixe o pacote da sua plataforma na [página de releases](https://github.com/kuberito/kuberito/releases)
 e confira com `sha256sum -c --ignore-missing checksums.txt`, ou compile do fonte com `make build`.
 
 ## Perfis (medidos num M4, imagem do node kind em cache)
@@ -110,7 +110,7 @@ o namespace no fim.
 - Os Ingresses não têm ingress controller, e os Gateways não têm gateway controller.
 - Um node por cluster. Só clusters kind, nunca os seus clusters reais.
 - Testado no macOS arm64 com OrbStack e no Linux amd64 no CI. Colima e Docker Desktop ainda não
-  foram testados ([issue #1](https://github.com/leosavio/kuberito/issues/1)).
+  foram testados ([issue #1](https://github.com/kuberito/kuberito/issues/1)).
 
 Veja também [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md), [SECURITY.md](SECURITY.md) e
 [CHANGELOG.md](CHANGELOG.md).
