@@ -13,7 +13,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	dynfake "k8s.io/client-go/dynamic/fake"
 
-	"github.com/leosavio/kuberito/internal/age"
+	"github.com/kuberito/kuberito/internal/age"
 )
 
 func TestLoopbackOnly(t *testing.T) {

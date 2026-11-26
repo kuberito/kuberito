@@ -21,9 +21,9 @@ import (
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/restmapper"
 
-	"github.com/leosavio/kuberito/internal/lab"
-	"github.com/leosavio/kuberito/internal/scenario"
-	"github.com/leosavio/kuberito/internal/seed"
+	"github.com/kuberito/kuberito/internal/lab"
+	"github.com/kuberito/kuberito/internal/scenario"
+	"github.com/kuberito/kuberito/internal/seed"
 )
 
 type truthDoc struct {

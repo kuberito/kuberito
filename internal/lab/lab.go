@@ -22,7 +22,7 @@ import (
 	"sigs.k8s.io/kind/pkg/cluster/nodes"
 	"sigs.k8s.io/kind/pkg/cmd"
 
-	"github.com/leosavio/kuberito/internal/scenario"
+	"github.com/kuberito/kuberito/internal/scenario"
 )
 
 // NodeImage pins the kind node image (Kubernetes v1.37.0, multi-arch).

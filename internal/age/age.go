@@ -28,7 +28,7 @@ import (
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/kubernetes/scheme"
 
-	"github.com/leosavio/kuberito/internal/scenario"
+	"github.com/kuberito/kuberito/internal/scenario"
 )
 
 var pbMagic = []byte("k8s\x00")

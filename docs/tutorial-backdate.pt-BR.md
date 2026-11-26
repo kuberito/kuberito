@@ -167,7 +167,7 @@ ignora.
 
 ## 7. Opcional: ver no kubestrata
 
-Com o [kubestrata](https://github.com/leosavio/kubestrata) instalado:
+Com o [kubestrata](https://github.com/kubestrata/kubestrata) instalado:
 
 ```sh
 kubestrata collect -c kuberito-source --force
