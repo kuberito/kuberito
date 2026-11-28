@@ -3,6 +3,16 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- PyPI: `uvx kuberito`, `uv tool install kuberito`, `pipx install kuberito`. One wheel per
+  platform (macOS 12+ and Linux glibc/musl, arm64/amd64) with the binary of the signed release
+  archive in `kuberito-<version>.data/scripts/`, built by `scripts/build-wheels.py` (standard
+  library, reproducible, same layout as kubestrata) after verifying the cosign signature and the
+  checksums. Published by Trusted Publishing (environments `testpypi` for tags with a `-`, `pypi`
+  for final tags, no stored token), with PEP 740 attestations. `install-smoke.yml` gains the `uv`
+  method on the four runners.
+
 ## v0.2.0 (2026-11-28)
 
 - Release parity with kubestrata: `release.yml` smoke-tests the linux/amd64 archive, signs

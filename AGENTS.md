@@ -31,10 +31,17 @@ criação no passado direto no etcd. Serve ao e2e do `kubestrata` e a cursos.
 | `internal/seed` | client-go dynamic | server-side apply com field managers simulados (helm, argocd-controller, kustomize-controller, kubectl-client-side-apply, kuberito-operator); segunda mudança por merge patch |
 | `internal/age` | etcd client v3.7 + protobuf do apimachinery | reescreve `creationTimestamp` e `managedFields`; txn por mod revision; `Targets` (cenário) e `ObjectTargets` (um objeto + cadeia de owners) dividem as regras de horário dos filhos; `Check` relê pela API; `SameCluster` compara o UID do `kube-system` no etcd e na API |
 | `internal/cli` | Cobra + Fang v2 + Lip Gloss v2 | `up`, `status`, `age`, `env`, `shell`, `stop`, `start`, `down --yes`; `RunAge` é o caminho comum do comando e do teste de lab |
+| PyPI | job `pypi` do `release.yml` + `scripts/build-wheels.py` | wheel por plataforma com o binário do pacote assinado (cosign e checksum conferidos antes), mesmo layout do kubestrata; Trusted Publishing da conta `leosavio`, environments `testpypi` (tag com `-`) e `pypi` (tag final), só tags `v*` |
 
 ## Estado atual (onde parei)
 
-> Última atualização: 2026-11-28 (repo público; release v0.2.0)
+> Última atualização: 2026-11-28 (PyPI, branch `feat/pypi`)
+
+PyPI (pedido do operador, 2026-11-28): nome `kuberito` livre no PyPI e no TestPyPI; environments
+`testpypi` e `pypi` (só tags `v*`) criados no repo. Job `pypi` no `release.yml`, método `uv` no
+`install-smoke.yml`, docs de instalação. Wheels gerados à mão a partir da v0.2.0 e instalados com
+`uv tool install` (ver PR). Falta: pending publishers do operador, `v0.2.1-rc.1` no TestPyPI e
+`v0.2.1` no PyPI.
 
 2026-11-28: PR #4 (R1–R7) mergeado; na revisão, o passo de assinatura passou a falhar em repo
 privado em vez de publicar sem assinatura. Histórico conferido de novo com gitleaks v8.30.1 (13
