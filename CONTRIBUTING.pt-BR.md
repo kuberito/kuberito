@@ -33,5 +33,9 @@ Acrescente a seção da versão no `CHANGELOG.md` (`## vX.Y.Z (data)`) e publiqu
    o [kuberito/homebrew-tap](https://github.com/kuberito/homebrew-tap) com a deploy key do secret
    `HOMEBREW_TAP_DEPLOY_KEY`; pulado com aviso quando o secret não existe, e sempre numa
    pré-release;
-6. dispara o [`install-smoke.yml`](.github/workflows/install-smoke.yml), que instala a release com
-   brew, `go install` e o tarball verificado no Linux e no macOS, arm64 e amd64.
+6. no job `pypi`, baixa os pacotes, confere a assinatura cosign, monta um wheel por plataforma com o
+   mesmo binário ([`scripts/build-wheels.py`](scripts/build-wheels.py)) e publica por Trusted
+   Publishing, com attestations PEP 740: environment `testpypi` para tag com `-`, `pypi` para a
+   tag final, os dois só para tags `v*`;
+7. dispara o [`install-smoke.yml`](.github/workflows/install-smoke.yml), que instala a release com
+   brew, `go install`, o tarball verificado e `uv tool install` no Linux e no macOS, arm64 e amd64.

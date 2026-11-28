@@ -33,6 +33,15 @@ Homebrew 7.0.11 and later refuse formulae from non-official taps until you trust
 `brew install` stops with "Refusing to load formula ... from untrusted tap", run
 `brew trust --formula kuberito/tap/kuberito` and install again.
 
+PyPI (macOS 12+ and Linux, arm64/amd64; releases after v0.2.0), with
+[uv](https://docs.astral.sh/uv/) or pipx. The wheel carries the same signed Go binary as the
+release archive; there is no Python code:
+
+```sh
+uvx kuberito --version          # run once, without installing
+uv tool install kuberito        # or: pipx install kuberito
+```
+
 Go toolchain (Go 1.27 or newer). The binary lands in `$(go env GOPATH)/bin`, which must be on your
 `PATH`:
 
@@ -60,14 +69,24 @@ tar -xzf "kuberito_${v}_${os}_${arch}.tar.gz" kuberito
 On Linux, `sha256sum -c -` does the same as `shasum -a 256 -c -`. To build from a clone instead,
 `make build` writes `bin/kuberito`.
 
+The PyPI wheels have [PEP 740](https://peps.python.org/pep-0740/) attestations from Trusted
+Publishing: PyPI shows them under **Provenance** on each file's page, and
+[`pypi-attestations`](https://github.com/pypi/pypi-attestations) checks one against this
+repository:
+
+```sh
+uvx pypi-attestations verify pypi --repository https://github.com/kuberito/kuberito \
+  "pypi:kuberito-${v}-py3-none-macosx_12_0_arm64.whl"
+```
+
 ### Tested platforms
 
 | Platform | Lab (`kuberito up`, lab tests) | Install smoke ([`install-smoke.yml`](.github/workflows/install-smoke.yml)) |
 |---|---|---|
-| darwin/arm64 | by hand, OrbStack on an M4 | `macos-15`: brew · go install · tarball |
-| darwin/amd64 | not tested | `macos-15-intel`: brew · go install · tarball |
-| linux/amd64 | CI, `ubuntu-24.04` with Docker ([`ci.yml`](.github/workflows/ci.yml)) | `ubuntu-24.04`: brew · go install · tarball |
-| linux/arm64 | not tested | `ubuntu-24.04-arm`: brew · go install · tarball |
+| darwin/arm64 | by hand, OrbStack on an M4 | `macos-15`: brew · go install · tarball · uv |
+| darwin/amd64 | not tested | `macos-15-intel`: brew · go install · tarball · uv |
+| linux/amd64 | CI, `ubuntu-24.04` with Docker ([`ci.yml`](.github/workflows/ci.yml)) | `ubuntu-24.04`: brew · go install · tarball · uv |
+| linux/arm64 | not tested | `ubuntu-24.04-arm`: brew · go install · tarball · uv |
 
 GitHub's macOS runners have no Docker engine, so on macOS CI runs the unit tests and the build
 only, and the install smoke checks what works without Docker: `kuberito --version`, `kuberito env`

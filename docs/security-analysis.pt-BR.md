@@ -40,6 +40,10 @@ semanal falhar mesmo sem mudança aqui; a correção é subir o toolchain e publ
   verificar um pacote. Enquanto o repositório era privado a assinatura era pulada, porque o log de
   transparência do Sigstore é público: a v0.1.0 não tem assinatura. Agora o workflow de release
   falha num repositório privado em vez de publicar uma release sem assinatura.
+- Os wheels do PyPI (releases depois da v0.2.0) trazem o binário do pacote assinado e são
+  publicados por Trusted Publishing com attestations PEP 740, depois que o workflow confere a
+  assinatura cosign: `uvx pypi-attestations verify pypi --repository https://github.com/kuberito/kuberito
+  pypi:<nome do wheel>` confere um.
 - A fórmula do Homebrew fixa cada pacote pelo `sha256`. O workflow de release atualiza o
   [kuberito/homebrew-tap](https://github.com/kuberito/homebrew-tap) com uma deploy key que só pode
   escrever naquele repositório.

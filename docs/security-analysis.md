@@ -40,6 +40,10 @@ line of [`go.mod`](../go.mod) (the release workflow reads it). A new Go advisory
   verify an archive. While the repository was private the signature was skipped, because the
   Sigstore transparency log is public: v0.1.0 has no signature. The release workflow now fails on
   a private repository instead of publishing an unsigned release.
+- The PyPI wheels (releases after v0.2.0) carry the binary of the signed archive and are
+  published by Trusted Publishing with PEP 740 attestations, after the workflow checks the cosign
+  signature: `uvx pypi-attestations verify pypi --repository https://github.com/kuberito/kuberito
+  pypi:<wheel file name>` checks one.
 - The Homebrew formula pins each archive by `sha256`. The release workflow updates
   [kuberito/homebrew-tap](https://github.com/kuberito/homebrew-tap) with a deploy key that can
   write to that repository only.
