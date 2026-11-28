@@ -13,6 +13,16 @@ All notable changes to this project are documented here. Versions follow
   kuberito/tap/kuberito`) and dispatches `install-smoke.yml`, which installs each release with
   brew, `go install` and the verified tarball on Linux and macOS, arm64 and amd64, and checks it
   without Docker (`scripts/smoke-check.sh`: version, `env`, the `down` guard).
+- Security: built with Go 1.27.4 (was 1.27.1) and `golang.org/x/net` v0.62.0 (was v0.61.0).
+  `govulncheck` found 10 standard-library vulnerabilities reachable from kuberito with Go 1.27.1
+  (GO-2026-6859, GO-2026-6809, GO-2026-6617, GO-2026-6613, GO-2026-6611, GO-2026-6610,
+  GO-2026-6608, GO-2026-6607, GO-2026-6605, GO-2026-6603); `govulncheck -show verbose` now reports
+  none. Upgrade from v0.1.0.
+- `security.yml`: `govulncheck` on every change and weekly, failing when the code reaches a known
+  vulnerability, and a `zizmor` audit of the workflows. Dependabot for Go modules (Kubernetes and
+  `golang.org/x` grouped) and GitHub Actions. [docs/security-analysis.md](docs/security-analysis.md)
+  (EN/PT-BR) lists the checks, the findings and how to repeat them on a release; SECURITY.md lists
+  the supported versions.
 - `kuberito --version` prints the version without the leading `v` when installed with
   `go install` too (`0.2.0`, not `v0.2.0`), the same string as the release archives and Homebrew.
 
