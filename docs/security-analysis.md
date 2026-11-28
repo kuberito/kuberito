@@ -40,7 +40,7 @@ line of [`go.mod`](../go.mod) (the release workflow reads it). A new Go advisory
   verify an archive. While the repository was private the signature was skipped, because the
   Sigstore transparency log is public: v0.1.0 has no signature. The release workflow now fails on
   a private repository instead of publishing an unsigned release.
-- The PyPI wheels (releases after v0.2.0) carry the binary of the signed archive and are
+- The PyPI wheels (from v0.2.1 on) carry the binary of the signed archive and are
   published by Trusted Publishing with PEP 740 attestations, after the workflow checks the cosign
   signature: `uvx pypi-attestations verify pypi --repository https://github.com/kuberito/kuberito
   pypi:<wheel file name>` checks one.
@@ -52,7 +52,7 @@ line of [`go.mod`](../go.mod) (the release workflow reads it). A new Go advisory
 ## Repeat the checks on a release
 
 ```sh
-v=0.2.0
+v=0.2.1
 gh release download "v${v}" -R kuberito/kuberito -p "kuberito_${v}_linux_amd64.tar.gz"
 tar -xzf "kuberito_${v}_linux_amd64.tar.gz" kuberito
 go version kuberito                                     # Go toolchain the binary was built with

@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## v0.2.1 (2026-11-28)
 
 - PyPI: `uvx kuberito`, `uv tool install kuberito`, `pipx install kuberito`. One wheel per
   platform (macOS 12+ and Linux glibc/musl, arm64/amd64) with the binary of the signed release

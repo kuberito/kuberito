@@ -35,13 +35,14 @@ criação no passado direto no etcd. Serve ao e2e do `kubestrata` e a cursos.
 
 ## Estado atual (onde parei)
 
-> Última atualização: 2026-11-28 (PyPI, branch `feat/pypi`)
+> Última atualização: 2026-11-28 (PyPI, release v0.2.1)
 
 PyPI (pedido do operador, 2026-11-28): nome `kuberito` livre no PyPI e no TestPyPI; environments
-`testpypi` e `pypi` (só tags `v*`) criados no repo. Job `pypi` no `release.yml`, método `uv` no
-`install-smoke.yml`, docs de instalação. Wheels gerados à mão a partir da v0.2.0 e instalados com
-`uv tool install` (ver PR). Falta: pending publishers do operador, `v0.2.1-rc.1` no TestPyPI e
-`v0.2.1` no PyPI.
+`testpypi` e `pypi` (só tags `v*`) no repo; pending publishers cadastrados pelo operador nos dois.
+PR #9: job `pypi` no `release.yml`, método `uv` no `install-smoke.yml`, docs. Antes do merge, wheels
+montados à mão a partir da v0.2.0: reproduzíveis, `twine check` ok, `uv tool install` e
+`smoke-check.sh` ok. `v0.2.1-rc.1`: 4 wheels no TestPyPI, `install-smoke` 16/16. Passo a passo
+genérico: `leosavio-org/knowledge/tooling/publicacao-de-ferramentas.md`.
 
 2026-11-28: PR #4 (R1–R7) mergeado; na revisão, o passo de assinatura passou a falhar em repo
 privado em vez de publicar sem assinatura. Histórico conferido de novo com gitleaks v8.30.1 (13

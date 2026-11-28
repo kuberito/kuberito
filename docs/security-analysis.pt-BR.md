@@ -40,7 +40,7 @@ semanal falhar mesmo sem mudança aqui; a correção é subir o toolchain e publ
   verificar um pacote. Enquanto o repositório era privado a assinatura era pulada, porque o log de
   transparência do Sigstore é público: a v0.1.0 não tem assinatura. Agora o workflow de release
   falha num repositório privado em vez de publicar uma release sem assinatura.
-- Os wheels do PyPI (releases depois da v0.2.0) trazem o binário do pacote assinado e são
+- Os wheels do PyPI (a partir da v0.2.1) trazem o binário do pacote assinado e são
   publicados por Trusted Publishing com attestations PEP 740, depois que o workflow confere a
   assinatura cosign: `uvx pypi-attestations verify pypi --repository https://github.com/kuberito/kuberito
   pypi:<nome do wheel>` confere um.
@@ -52,7 +52,7 @@ semanal falhar mesmo sem mudança aqui; a correção é subir o toolchain e publ
 ## Repetir as verificações numa release
 
 ```sh
-v=0.2.0
+v=0.2.1
 gh release download "v${v}" -R kuberito/kuberito -p "kuberito_${v}_linux_amd64.tar.gz"
 tar -xzf "kuberito_${v}_linux_amd64.tar.gz" kuberito
 go version kuberito                                     # toolchain Go que gerou o binário
