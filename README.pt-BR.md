@@ -1,6 +1,7 @@
 # kuberito
 
 [![CI](https://github.com/kuberito/kuberito/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kuberito/kuberito/actions/workflows/ci.yml?query=branch%3Amain)
+[![security](https://github.com/kuberito/kuberito/actions/workflows/security.yml/badge.svg?branch=main)](docs/security-analysis.pt-BR.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 [![Go 1.27](https://img.shields.io/badge/go-1.27-00ADD8)](go.mod)
 
@@ -20,18 +21,76 @@ Os objetos ganham **datas de criação no passado** (até 3 anos), gravadas dire
 inventários e dashboards parecem clusters reais e antigos. Cada onda aparece como uma faixa de
 idade no destino.
 
+## Instalação
+
+Homebrew (macOS e Linux), a partir do tap [`kuberito/homebrew-tap`](https://github.com/kuberito/homebrew-tap):
+
+```sh
+brew install kuberito/tap/kuberito
+```
+
+O Homebrew 7.0.11 e posteriores recusam fórmulas de taps não oficiais até você confiar neles. Se o
+`brew install` parar com "Refusing to load formula ... from untrusted tap", rode
+`brew trust --formula kuberito/tap/kuberito` e instale de novo.
+
+Toolchain Go (Go 1.27 ou mais novo). O binário vai para `$(go env GOPATH)/bin`, que precisa estar
+no seu `PATH`:
+
+```sh
+go install github.com/kuberito/kuberito/cmd/kuberito@latest
+export PATH="$(go env GOPATH)/bin:$PATH"
+```
+
+Pacote da release (darwin/linux, arm64/amd64), conferindo o checksum e a assinatura keyless
+(releases depois da v0.1.0; a v0.1.0 só tem checksums):
+
+```sh
+v=0.2.0; os=darwin; arch=arm64
+base="https://github.com/kuberito/kuberito/releases/download/v${v}"
+curl -fsSLO "${base}/kuberito_${v}_${os}_${arch}.tar.gz"
+curl -fsSLO "${base}/checksums.txt"
+curl -fsSLO "${base}/checksums.txt.sigstore.json"
+cosign verify-blob --bundle checksums.txt.sigstore.json \
+  --certificate-identity "https://github.com/kuberito/kuberito/.github/workflows/release.yml@refs/tags/v${v}" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com checksums.txt
+grep " kuberito_${v}_${os}_${arch}.tar.gz\$" checksums.txt | shasum -a 256 -c -
+tar -xzf "kuberito_${v}_${os}_${arch}.tar.gz" kuberito
+```
+
+No Linux, `sha256sum -c -` faz o mesmo que `shasum -a 256 -c -`. Para compilar a partir de um
+clone, `make build` grava `bin/kuberito`.
+
+### Plataformas testadas
+
+| Plataforma | Lab (`kuberito up`, testes de lab) | Install smoke ([`install-smoke.yml`](.github/workflows/install-smoke.yml)) |
+|---|---|---|
+| darwin/arm64 | à mão, OrbStack num M4 | `macos-15`: brew · go install · tarball |
+| darwin/amd64 | não testado | `macos-15-intel`: brew · go install · tarball |
+| linux/amd64 | CI, `ubuntu-24.04` com Docker ([`ci.yml`](.github/workflows/ci.yml)) | `ubuntu-24.04`: brew · go install · tarball |
+| linux/arm64 | não testado | `ubuntu-24.04-arm`: brew · go install · tarball |
+
+Os runners macOS do GitHub não têm engine Docker, então no macOS o CI roda só os testes unitários e
+o build, e o install smoke confere o que funciona sem Docker: `kuberito --version`, `kuberito env`
+(o diretório do lab é criado só para o dono e o `~/.kube` nunca é tocado) e a trava do `down`
+([`scripts/smoke-check.sh`](scripts/smoke-check.sh)). Ele roda depois de toda release, toda terça e
+sob demanda (`gh workflow run install-smoke.yml -f version=vX.Y.Z`). Colima e Docker Desktop ainda
+não foram testados ([issue #1](https://github.com/kuberito/kuberito/issues/1)).
+
 ## Início rápido
 
 ```sh
-git clone https://github.com/kuberito/kuberito && cd kuberito
-make build && export PATH="$PWD/bin:$PATH"   # ou descompacte o pacote da v0.1.0 da página de releases
 kuberito up                                   # dois clusters, cenário criado e envelhecido (~90 s, imagem do node em cache)
 eval "$(kuberito env)"                        # KUBECONFIG=~/.kuberito/kubeconfig neste shell
 kubectl --context kuberito-source -n legacy-portal get dc,rc,pods,route   # AGE em anos, não em segundos
 ```
 
 Próximo passo: [dê data retroativa ao seu próprio deployment](docs/tutorial-backdate.pt-BR.md),
-passo a passo (pede um build da `main`: o `kuberito age` não está na v0.1.0).
+passo a passo (o `kuberito age` veio depois da v0.1.0: instale uma release mais nova ou compile a
+partir da `main`).
+
+Para ver o lab por uma ferramenta de inventário, o [kubestrata](https://github.com/kubestrata/kubestrata)
+coleta os dois clusters e põe um ao lado do outro:
+`kubestrata collect -c kuberito-source -c kuberito-target && kubestrata compare -c kuberito-source -c kuberito-target --open`.
 
 ## Comandos
 
@@ -49,16 +108,15 @@ O kuberito nunca escreve no `~/.kube/config`.
 
 ## Requisitos
 
-- macOS em Apple silicon (outras plataformas ainda não foram testadas)
 - Uma engine Docker: [OrbStack](https://orbstack.dev), [Colima](https://github.com/abiosoft/colima)
-  ou Docker Desktop. O OrbStack é grátis só para uso pessoal; uso comercial pede licença paga. O
-  Colima é MIT.
-- Go 1.27 para compilar. kind e kubectl são opcionais: o kuberito embute o kind como biblioteca.
-
-## Instalação
-
-Baixe o pacote da sua plataforma na [página de releases](https://github.com/kuberito/kuberito/releases)
-e confira com `sha256sum -c --ignore-missing checksums.txt`, ou compile do fonte com `make build`.
+  ou Docker Desktop no macOS, Docker Engine no Linux. O OrbStack é grátis só para uso pessoal; uso
+  comercial pede licença paga. O Colima é MIT. O kuberito não instala nenhuma.
+- Memória para dois nodes kind: medido num M4, cerca de 1,7 GiB para os dois nodes com o perfil
+  `mini` e 2,2 GiB com o `full` (tabela abaixo), além do que a própria engine Docker usa. O
+  primeiro `up` baixa a imagem do node kind (`kindest/node:v1.37.0`, fixada por digest).
+- macOS em Apple silicon ou Linux amd64 para o lab (ver Plataformas testadas).
+- Go 1.27 só para compilar do fonte. kind e kubectl são opcionais: o kuberito embute o kind como
+  biblioteca.
 
 ## Perfis (medidos num M4, imagem do node kind em cache)
 
@@ -111,6 +169,20 @@ o namespace no fim.
 - Um node por cluster. Só clusters kind, nunca os seus clusters reais.
 - Testado no macOS arm64 com OrbStack e no Linux amd64 no CI. Colima e Docker Desktop ainda não
   foram testados ([issue #1](https://github.com/kuberito/kuberito/issues/1)).
+
+## Segurança
+
+- Um lab local: o etcd e os API servers só escutam em `127.0.0.1`, o kubeconfig e os certificados
+  do etcd do lab ficam em `~/.kuberito` com permissão só do dono, o `~/.kube/config` nunca é lido
+  nem escrito, e os segredos do cenário são valores falsos ([SECURITY.md](SECURITY.md)).
+- Em toda mudança e toda semana: `govulncheck` e `zizmor`; Dependabot para módulos e actions.
+- Análise mais recente, 2026-11-27, antes de ficar público: nenhum segredo no histórico do git
+  (gitleaks) e nenhuma vulnerabilidade conhecida alcançável pelo código com Go 1.27.4. A v0.1.0 foi
+  gerada com Go 1.27.1 e carrega 10 vulnerabilidades da biblioteca padrão: atualize para a próxima
+  release.
+
+Verificações, achados e como repeti-los numa release:
+[docs/security-analysis.pt-BR.md](docs/security-analysis.pt-BR.md).
 
 Veja também [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md), [SECURITY.md](SECURITY.md) e
 [CHANGELOG.md](CHANGELOG.md).

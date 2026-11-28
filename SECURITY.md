@@ -12,6 +12,17 @@ or production environments.
 | Secrets in the scenario | fake values only (`kuberito-demo-not-a-secret`, AWS account `000000000000`) |
 | Other clusters | kuberito talks only to the clusters it created (`kuberito-source`, `kuberito-target`) |
 
+## Supported versions
+
+Fixes go to the latest release only. v0.1.0 was built with Go 1.27.1, carries standard-library
+vulnerabilities that the next release fixes (Go 1.27.4), and is not signed: upgrade.
+
+## Automated checks
+
+`govulncheck` and `zizmor` run on every change and weekly; CodeQL, Dependabot and secret scanning
+run from the repository settings. The list of checks, the findings so far and how to repeat them on
+a release are in [docs/security-analysis.md](docs/security-analysis.md).
+
 ## Reporting a vulnerability
 
 Use GitHub's private vulnerability reporting on this repository (**Security** → **Report a
