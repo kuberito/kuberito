@@ -23,6 +23,11 @@ All notable changes to this project are documented here. Versions follow
   `golang.org/x` grouped) and GitHub Actions. [docs/security-analysis.md](docs/security-analysis.md)
   (EN/PT-BR) lists the checks, the findings and how to repeat them on a release; SECURITY.md lists
   the supported versions.
+- Docs for a public repository: README (EN/PT-BR) Install section (Homebrew
+  `kuberito/tap/kuberito`, `go install`, the verified archive), requirements (a Docker engine, the
+  memory of the two nodes), tested platforms, a Security section and badge, and the link to
+  kubestrata. CI runs the unit tests and the build on `macos-15` too (no Docker there: the lab job
+  stays on Linux).
 - `kuberito --version` prints the version without the leading `v` when installed with
   `go install` too (`0.2.0`, not `v0.2.0`), the same string as the release archives and Homebrew.
 
