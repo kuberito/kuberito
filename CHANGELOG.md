@@ -13,6 +13,8 @@ All notable changes to this project are documented here. Versions follow
   kuberito/tap/kuberito`) and dispatches `install-smoke.yml`, which installs each release with
   brew, `go install` and the verified tarball on Linux and macOS, arm64 and amd64, and checks it
   without Docker (`scripts/smoke-check.sh`: version, `env`, the `down` guard).
+- `kuberito --version` prints the version without the leading `v` when installed with
+  `go install` too (`0.2.0`, not `v0.2.0`), the same string as the release archives and Homebrew.
 
 - `kuberito age <kind>/<name> [-n namespace] --side source|target --created <time> [--changed <time>]
   [--no-children] [--format text|json]` backdates one existing object in a lab cluster. Times are
