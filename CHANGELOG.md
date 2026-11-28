@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## v0.2.0 (2026-11-28)
 
 - Release parity with kubestrata: `release.yml` smoke-tests the linux/amd64 archive, signs
   `checksums.txt` with cosign keyless (identity
@@ -14,6 +14,8 @@ All notable changes to this project are documented here. Versions follow
   brew, `go install` and the verified tarball on Linux and macOS, arm64 and amd64, and checks it
   without Docker (`scripts/smoke-check.sh`: version, `env`, the `down` guard). On a private
   repository the release fails at the signing step instead of publishing an unsigned release.
+- Dependencies: `go.etcd.io/etcd/client/v3` v3.7.4 (was v3.7.3); `sigstore/cosign-installer`
+  v4.1.4 in the workflows.
 - Security: built with Go 1.27.4 (was 1.27.1) and `golang.org/x/net` v0.62.0 (was v0.61.0).
   `govulncheck` found 10 standard-library vulnerabilities reachable from kuberito with Go 1.27.1
   (GO-2026-6859, GO-2026-6809, GO-2026-6617, GO-2026-6613, GO-2026-6611, GO-2026-6610,
