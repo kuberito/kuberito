@@ -33,7 +33,7 @@ Homebrew 7.0.11 and later refuse formulae from non-official taps until you trust
 `brew install` stops with "Refusing to load formula ... from untrusted tap", run
 `brew trust --formula kuberito/tap/kuberito` and install again.
 
-PyPI (macOS 12+ and Linux, arm64/amd64; releases after v0.2.0), with
+PyPI (macOS 12+ and Linux, arm64/amd64; from v0.2.1 on), with
 [uv](https://docs.astral.sh/uv/) or pipx. The wheel carries the same signed Go binary as the
 release archive; there is no Python code:
 
@@ -54,7 +54,7 @@ Release archive (darwin/linux, arm64/amd64), verifying the checksum and the keyl
 (releases after v0.1.0; v0.1.0 has checksums only):
 
 ```sh
-v=0.2.0; os=darwin; arch=arm64
+v=0.2.1; os=darwin; arch=arm64
 base="https://github.com/kuberito/kuberito/releases/download/v${v}"
 curl -fsSLO "${base}/kuberito_${v}_${os}_${arch}.tar.gz"
 curl -fsSLO "${base}/checksums.txt"
