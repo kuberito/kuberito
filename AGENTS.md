@@ -41,8 +41,11 @@ PyPI (pedido do operador, 2026-11-28): nome `kuberito` livre no PyPI e no TestPy
 `testpypi` e `pypi` (só tags `v*`) no repo; pending publishers cadastrados pelo operador nos dois.
 PR #9: job `pypi` no `release.yml`, método `uv` no `install-smoke.yml`, docs. Antes do merge, wheels
 montados à mão a partir da v0.2.0: reproduzíveis, `twine check` ok, `uv tool install` e
-`smoke-check.sh` ok. `v0.2.1-rc.1`: 4 wheels no TestPyPI, `install-smoke` 16/16. Passo a passo
-genérico: `leosavio-org/knowledge/tooling/publicacao-de-ferramentas.md`.
+`smoke-check.sh` ok. `v0.2.1-rc.1`: 4 wheels no TestPyPI, `install-smoke` 16/16. **v0.2.1** (tag 31
+min depois da rc, PR #10): 4 wheels em https://pypi.org/project/kuberito/, attestation PEP 740
+conferida com `pypi-attestations`, `uvx kuberito==0.2.1 --version` ok, cosign e fórmula 0.2.1 no
+tap conferidos, `install-smoke` 16/16 sem falha do proxy do Go. Passo a passo genérico:
+`leosavio-org/knowledge/tooling/publicacao-de-ferramentas.md`.
 
 2026-11-28: PR #4 (R1–R7) mergeado; na revisão, o passo de assinatura passou a falhar em repo
 privado em vez de publicar sem assinatura. Histórico conferido de novo com gitleaks v8.30.1 (13
