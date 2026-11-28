@@ -12,7 +12,8 @@ All notable changes to this project are documented here. Versions follow
   [kuberito/homebrew-tap](https://github.com/kuberito/homebrew-tap) (`brew install
   kuberito/tap/kuberito`) and dispatches `install-smoke.yml`, which installs each release with
   brew, `go install` and the verified tarball on Linux and macOS, arm64 and amd64, and checks it
-  without Docker (`scripts/smoke-check.sh`: version, `env`, the `down` guard).
+  without Docker (`scripts/smoke-check.sh`: version, `env`, the `down` guard). On a private
+  repository the release fails at the signing step instead of publishing an unsigned release.
 - Security: built with Go 1.27.4 (was 1.27.1) and `golang.org/x/net` v0.62.0 (was v0.61.0).
   `govulncheck` found 10 standard-library vulnerabilities reachable from kuberito with Go 1.27.1
   (GO-2026-6859, GO-2026-6809, GO-2026-6617, GO-2026-6613, GO-2026-6611, GO-2026-6610,

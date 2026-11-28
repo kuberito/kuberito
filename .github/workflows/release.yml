@@ -62,16 +62,17 @@ jobs:
         with:
           cosign-release: v3.1.4
 
-      # The Sigstore transparency log is public: a tag pushed while the repository is still private
-      # publishes an unsigned release (and install-smoke's tarball path fails on it).
+      # The Sigstore transparency log is public, so a private repository cannot sign without
+      # publishing its name and workflow: the release fails instead of shipping unsigned. Make the
+      # repository public first, then push the tag again.
       - name: sign checksums (cosign keyless)
         env:
           PRIVATE: ${{ github.event.repository.private }}
         run: |
           set -eu
           if [ "$PRIVATE" = true ]; then
-            echo "::warning::private repository: checksums.txt not signed"
-            exit 0
+            echo "::error::private repository: refusing to publish an unsigned release"
+            exit 1
           fi
           cosign sign-blob --yes --bundle dist/checksums.txt.sigstore.json dist/checksums.txt
 

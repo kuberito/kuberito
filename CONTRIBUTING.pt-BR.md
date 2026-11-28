@@ -25,8 +25,8 @@ Acrescente a seção da versão no `CHANGELOG.md` (`## vX.Y.Z (data)`) e publiqu
 
 1. roda os testes e gera quatro pacotes (darwin e linux, arm64 e amd64) com o `checksums.txt`;
 2. faz o smoke test do pacote linux/amd64 com o [`scripts/smoke-check.sh`](scripts/smoke-check.sh);
-3. assina o `checksums.txt` com cosign keyless (pulado com aviso enquanto o repositório for
-   privado: o log do Sigstore é público);
+3. assina o `checksums.txt` com cosign keyless; num repositório privado o job falha aqui em vez de
+   publicar uma release sem assinatura, porque o log do Sigstore é público;
 4. publica a release no GitHub com a seção do changelog como notas, como pré-release para tag com
    `-` (`v0.2.0-rc.1`);
 5. envia o `Formula/kuberito.rb` ([`scripts/homebrew-formula.sh`](scripts/homebrew-formula.sh)) para

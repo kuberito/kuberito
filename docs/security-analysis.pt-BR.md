@@ -38,7 +38,8 @@ semanal falhar mesmo sem mudança aqui; a correção é subir o toolchain e publ
 - Os pacotes da release são gerados com `CGO_ENABLED=0`, `-trimpath` e metadados de arquivo fixos.
   O `checksums.txt` é assinado com cosign keyless (Sigstore, OIDC do GitHub); o README mostra como
   verificar um pacote. Enquanto o repositório era privado a assinatura era pulada, porque o log de
-  transparência do Sigstore é público: a v0.1.0 não tem assinatura.
+  transparência do Sigstore é público: a v0.1.0 não tem assinatura. Agora o workflow de release
+  falha num repositório privado em vez de publicar uma release sem assinatura.
 - A fórmula do Homebrew fixa cada pacote pelo `sha256`. O workflow de release atualiza o
   [kuberito/homebrew-tap](https://github.com/kuberito/homebrew-tap) com uma deploy key que só pode
   escrever naquele repositório.

@@ -26,8 +26,8 @@ Add the version section to `CHANGELOG.md` (`## vX.Y.Z (date)`), then push a `vX.
 1. runs the tests and builds four archives (darwin and linux, arm64 and amd64) with
    `checksums.txt`;
 2. smoke-tests the linux/amd64 archive with [`scripts/smoke-check.sh`](scripts/smoke-check.sh);
-3. signs `checksums.txt` with cosign keyless (skipped with a warning while the repository is
-   private: the Sigstore log is public);
+3. signs `checksums.txt` with cosign keyless; on a private repository the job fails here instead
+   of publishing an unsigned release, because the Sigstore log is public;
 4. publishes the GitHub release with the changelog section as notes, as a pre-release for a tag
    with a `-` (`v0.2.0-rc.1`);
 5. pushes `Formula/kuberito.rb` ([`scripts/homebrew-formula.sh`](scripts/homebrew-formula.sh)) to

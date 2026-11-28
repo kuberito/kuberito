@@ -38,7 +38,8 @@ line of [`go.mod`](../go.mod) (the release workflow reads it). A new Go advisory
 - Release archives are built with `CGO_ENABLED=0`, `-trimpath` and fixed archive metadata.
   `checksums.txt` is signed with cosign keyless (Sigstore, GitHub OIDC); the README shows how to
   verify an archive. While the repository was private the signature was skipped, because the
-  Sigstore transparency log is public: v0.1.0 has no signature.
+  Sigstore transparency log is public: v0.1.0 has no signature. The release workflow now fails on
+  a private repository instead of publishing an unsigned release.
 - The Homebrew formula pins each archive by `sha256`. The release workflow updates
   [kuberito/homebrew-tap](https://github.com/kuberito/homebrew-tap) with a deploy key that can
   write to that repository only.
