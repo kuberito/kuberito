@@ -34,7 +34,16 @@ criação no passado direto no etcd. Serve ao e2e do `kubestrata` e a cursos.
 
 ## Estado atual (onde parei)
 
-> Última atualização: 2026-11-27 (preparação para ficar público, R1–R7)
+> Última atualização: 2026-11-28 (repo público; preparação da v0.2.0)
+
+2026-11-28: PR #4 (R1–R7) mergeado; na revisão, o passo de assinatura passou a falhar em repo
+privado em vez de publicar sem assinatura. Histórico conferido de novo com gitleaks v8.30.1 (13
+commits, nenhum segredo). Repo público; Dependabot (alertas e updates de segurança), secret
+scanning com push protection, private vulnerability reporting e CodeQL default setup ligados.
+`kuberito/homebrew-tap` criado (README e LICENSE; a fórmula vem do `release.yml`). Falta: a org
+`kuberito` permitir deploy keys (configuração do operador), a deploy key no tap e o secret
+`HOMEBREW_TAP_DEPLOY_KEY`, a tag v0.2.0, conferir assinatura, tap e `install-smoke`, fechar a
+issue #2 e ligar `KUBERITO_PUBLIC=true` no kubestrata.
 
 Sessão 2026-11-27 (branch `feat/public-ready`, um commit por item, sem push): R1 auditoria do
 histórico (gitleaks v8.30.1, 6 commits, nenhum segredo; só o e-mail público do mantenedor; o
@@ -87,9 +96,9 @@ nota explica que rodar o `age` de novo depois de um rollout dá a mesma data a t
 
 ## Próximos passos
 
-- [ ] Release v0.2.0 com o `age`, já assinada e com a fórmula no tap (o tutorial pede build da `main` até lá)
+- [ ] Release v0.2.0 com o `age`, assinada e com a fórmula no tap (espera a deploy key do tap)
 - [ ] Issue #1: testar no Colima e no Docker Desktop
-- [ ] Tornar o repo público (decisão do operador); macOS no CI e assinatura cosign prontos na branch `feat/public-ready`
+- [x] Tornar o repo público (2026-11-28)
 - [ ] Issue #2: fechar com a v0.2.0 assinada (texto do comentário no relatório da sessão de 2026-11-27)
 - [ ] Avaliar perfil com mais de um node por cluster (drain, PDB, zonas)
 - [ ] `age`: seguir objetos de operator (owner = custom resource) se algum curso pedir

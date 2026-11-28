@@ -6,8 +6,8 @@ In about five minutes you create a deployment in the lab, give it a creation dat
 and a last change 30 days ago, and then watch a real change move the "changed" time. The outputs
 below come from a real run on the lab, abbreviated; your names and dates will differ.
 
-You need a clone of this repository, Go 1.27 and `kubectl`. `kuberito age` is not in v0.1.0 yet:
-build from `main` until the next release.
+You need a clone of this repository, `kubectl` and kuberito v0.2.0 or later (`kuberito age` is not
+in v0.1.0); with Go 1.27 you can also build it from `main`.
 
 ## 1. Start the lab
 

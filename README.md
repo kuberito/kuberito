@@ -85,7 +85,7 @@ kubectl --context kuberito-source -n legacy-portal get dc,rc,pods,route   # AGE 
 ```
 
 Next: [backdate your own deployment](docs/tutorial-backdate.md), step by step (`kuberito age`
-comes after v0.1.0: install a newer release or build from `main`).
+needs v0.2.0 or later).
 
 To see the lab through an inventory tool, [kubestrata](https://github.com/kubestrata/kubestrata)
 collects both clusters and puts them side by side:

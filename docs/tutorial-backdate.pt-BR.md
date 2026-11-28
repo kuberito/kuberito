@@ -7,8 +7,8 @@ atrás e uma última mudança de 30 dias atrás, e depois vê uma mudança real 
 "changed". As saídas abaixo vêm de uma execução real no lab, abreviadas; os seus nomes e datas
 vão ser outros.
 
-Você precisa de um clone deste repositório, Go 1.27 e `kubectl`. O `kuberito age` ainda não está
-na v0.1.0: compile a partir da `main` até a próxima release.
+Você precisa de um clone deste repositório, do `kubectl` e do kuberito v0.2.0 ou mais novo (o
+`kuberito age` não está na v0.1.0); com Go 1.27 dá para compilar a partir da `main`.
 
 ## 1. Subir o lab
 
