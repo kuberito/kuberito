@@ -1,7 +1,7 @@
 ---
 type: guide
 summary: "Contrato de contexto do repo kuberito para agentes: lab Go (MIT) com dois clusters kind (source OpenShift simulado, target EKS simulado), cenário de migração declarativo e datas retroativas gravadas no etcd; verdade-base do e2e do kubestrata."
-updated: 2026-11-18
+updated: 2026-11-27
 tags: [agents, kubernetes, lab, migration]
 ---
 
@@ -16,7 +16,8 @@ tags: [agents, kubernetes, lab, migration]
 
 ## O que é
 
-CLI em Go, MIT, repo `kuberito/kuberito` (**privado** até a v0.1.0, depois público). Cria dois
+CLI em Go, MIT, repo `kuberito/kuberito` (**privado**; fica público depois da revisão da
+preparação de 2026-11-27, decisão do operador). Cria dois
 clusters kind sobre qualquer engine Docker, `kuberito-source` (OpenShift simulado) e
 `kuberito-target` (EKS simulado), aplica um cenário de migração declarativo e grava datas de
 criação no passado direto no etcd. Serve ao e2e do `kubestrata` e a cursos.
@@ -33,7 +34,22 @@ criação no passado direto no etcd. Serve ao e2e do `kubestrata` e a cursos.
 
 ## Estado atual (onde parei)
 
-> Última atualização: 2026-11-18
+> Última atualização: 2026-11-27 (preparação para ficar público, R1–R7)
+
+Sessão 2026-11-27 (branch `feat/public-ready`, um commit por item, sem push): R1 auditoria do
+histórico (gitleaks v8.30.1, 6 commits, nenhum segredo; só o e-mail público do mantenedor; o
+`AGENTS.md` cita o caminho local do data plane, mantido como no kubestrata); R2 `release.yml` igual
+ao do kubestrata (smoke do pacote linux/amd64, cosign keyless pulado com aviso enquanto privado,
+pré-release para tag com `-`, fórmula em `kuberito/homebrew-tap` com `HOMEBREW_TAP_DEPLOY_KEY`,
+disparo do `install-smoke.yml`), `scripts/homebrew-formula.sh`, `scripts/smoke-check.sh`
+(versão, `env`, trava do `down`, sem Docker) e `install-smoke.yml` (brew, go install, tarball em 4
+runners); R3 `--version` sem `v` com teste; R4 Go 1.27.4 e `x/net` v0.62.0 (`govulncheck -show
+verbose` limpo), `security.yml`, Dependabot, `docs/security-analysis.md` (+pt-BR) e versões
+suportadas no SECURITY.md; R5 README (+pt-BR) com Install, requisitos, plataformas testadas e
+Security, testes unitários e build no `macos-15` no CI; R6 `make lab-test` e `make lab-test-restart`
+verdes, lab de pé. Falta, nesta ordem: tornar público, ligar CodeQL/Dependabot/secret scanning,
+criar `kuberito/homebrew-tap` com a deploy key, tag v0.2.0 (nenhuma release foi exercitada), conferir
+o `install-smoke`, ligar `KUBERITO_PUBLIC=true` no kubestrata.
 
 1ª sessão: lab funcionando de ponta a ponta. `up --profile full` do zero em 91 s (imagem do node em
 cache): 324/155 objetos, 79/44 pods, 1,28/0,96 GiB de memória nos nodes; envelhecimento 472/230
@@ -71,9 +87,10 @@ nota explica que rodar o `age` de novo depois de um rollout dá a mesma data a t
 
 ## Próximos passos
 
-- [ ] Release v0.2.0 com o `age` (o tutorial pede build da `main` até lá)
+- [ ] Release v0.2.0 com o `age`, já assinada e com a fórmula no tap (o tutorial pede build da `main` até lá)
 - [ ] Issue #1: testar no Colima e no Docker Desktop
-- [ ] Tornar o repo público (decisão do operador); depois macOS no CI e assinatura cosign
+- [ ] Tornar o repo público (decisão do operador); macOS no CI e assinatura cosign prontos na branch `feat/public-ready`
+- [ ] Issue #2: fechar com a v0.2.0 assinada (texto do comentário no relatório da sessão de 2026-11-27)
 - [ ] Avaliar perfil com mais de um node por cluster (drain, PDB, zonas)
 - [ ] `age`: seguir objetos de operator (owner = custom resource) se algum curso pedir
 

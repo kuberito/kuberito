@@ -28,9 +28,10 @@ All notable changes to this project are documented here. Versions follow
   memory of the two nodes), tested platforms, a Security section and badge, and the link to
   kubestrata. CI runs the unit tests and the build on `macos-15` too (no Docker there: the lab job
   stays on Linux).
+- History audited before going public: gitleaks v8.30.1 over every commit found no secret
+  (results in [docs/security-analysis.md](docs/security-analysis.md)).
 - `kuberito --version` prints the version without the leading `v` when installed with
   `go install` too (`0.2.0`, not `v0.2.0`), the same string as the release archives and Homebrew.
-
 - `kuberito age <kind>/<name> [-n namespace] --side source|target --created <time> [--changed <time>]
   [--no-children] [--format text|json]` backdates one existing object in a lab cluster. Times are
   `<N>d` or `<N>h` ago (up to 36500 days), `YYYY-MM-DD` or RFC3339 (from 1970-01-01, and within
