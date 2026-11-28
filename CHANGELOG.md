@@ -5,6 +5,15 @@ All notable changes to this project are documented here. Versions follow
 
 ## Unreleased
 
+- Release parity with kubestrata: `release.yml` smoke-tests the linux/amd64 archive, signs
+  `checksums.txt` with cosign keyless (identity
+  `https://github.com/kuberito/kuberito/.github/workflows/release.yml@refs/tags/<tag>`), publishes
+  tags with a `-` as GitHub pre-releases, pushes the Homebrew formula to
+  [kuberito/homebrew-tap](https://github.com/kuberito/homebrew-tap) (`brew install
+  kuberito/tap/kuberito`) and dispatches `install-smoke.yml`, which installs each release with
+  brew, `go install` and the verified tarball on Linux and macOS, arm64 and amd64, and checks it
+  without Docker (`scripts/smoke-check.sh`: version, `env`, the `down` guard).
+
 - `kuberito age <kind>/<name> [-n namespace] --side source|target --created <time> [--changed <time>]
   [--no-children] [--format text|json]` backdates one existing object in a lab cluster. Times are
   `<N>d` or `<N>h` ago (up to 36500 days), `YYYY-MM-DD` or RFC3339 (from 1970-01-01, and within

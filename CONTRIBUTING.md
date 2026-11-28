@@ -20,7 +20,19 @@ not rewritten; a change takes a new ADR.
 
 ## Release
 
-Add the version section to `CHANGELOG.md`, then push a `vX.Y.Z` tag. `release.yml` tests, builds
-four archives (darwin and linux, arm64 and amd64), writes `checksums.txt`, signs it with cosign
-(keyless, only while the repository is public) and publishes the GitHub release with the changelog
-section as notes.
+Add the version section to `CHANGELOG.md` (`## vX.Y.Z (date)`), then push a `vX.Y.Z` tag.
+`release.yml`:
+
+1. runs the tests and builds four archives (darwin and linux, arm64 and amd64) with
+   `checksums.txt`;
+2. smoke-tests the linux/amd64 archive with [`scripts/smoke-check.sh`](scripts/smoke-check.sh);
+3. signs `checksums.txt` with cosign keyless (skipped with a warning while the repository is
+   private: the Sigstore log is public);
+4. publishes the GitHub release with the changelog section as notes, as a pre-release for a tag
+   with a `-` (`v0.2.0-rc.1`);
+5. pushes `Formula/kuberito.rb` ([`scripts/homebrew-formula.sh`](scripts/homebrew-formula.sh)) to
+   [kuberito/homebrew-tap](https://github.com/kuberito/homebrew-tap) with the deploy key in the
+   secret `HOMEBREW_TAP_DEPLOY_KEY`; skipped with a warning when the secret is missing, and always
+   for a pre-release;
+6. dispatches [`install-smoke.yml`](.github/workflows/install-smoke.yml), which installs the
+   release with brew, `go install` and the verified tarball on Linux and macOS, arm64 and amd64.
