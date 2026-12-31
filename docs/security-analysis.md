@@ -65,6 +65,16 @@ vulnerabilities in modules the code does not call, and
 
 ## Findings
 
+### 2026-12-31, `main` at `e384815` (after v0.2.1)
+
+| Tool | Finding | Outcome |
+|---|---|---|
+| `govulncheck` | 4 vulnerabilities reachable with Go 1.27.4 and `golang.org/x/net` v0.62.0, published 2026-12-08: GO-2026-7052 (CVE-2026-97047, HTTP/2 client in the standard library and in `golang.org/x/net/http2`, reached from `internal/seed` through the client-go dynamic client), GO-2026-7051 (CVE-2026-97044, IDNA processing in `net/http` and `golang.org/x/net`), GO-2026-7049 (CVE-2026-97053, HTTPS proxy HTTP/2 connection pooling in `net/http`), GO-2026-7038 (CVE-2026-97050, `encoding/json` decoding errors). The weekly run fails from 2026-12-15 on | fixed for v0.2.2: built with Go 1.27.5 and `golang.org/x/net` v0.64.0. Go 1.27.5 alone still leaves GO-2026-7051 reachable through `golang.org/x/net` v0.62.0, so both changes are needed |
+| `govulncheck` | 2 more in the standard library, not reached by the code: GO-2026-7039 (CVE-2026-97049, `mime/multipart`), GO-2026-7037 (CVE-2026-97048, media type parsing) | fixed for v0.2.2 by Go 1.27.5; `-show verbose` reports none |
+
+v0.2.1 and earlier were built with Go 1.27.4 or older and carry the reachable vulnerabilities
+above. Upgrade to v0.2.2.
+
 ### 2026-11-27, `main` at `05604cb` (after v0.1.0), before going public
 
 | Tool | Finding | Outcome |
