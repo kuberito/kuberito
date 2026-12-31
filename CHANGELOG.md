@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. Versions follow
 [Semantic Versioning](https://semver.org).
 
+## v0.2.2 (2026-12-31)
+
+- Security: built with Go 1.27.5 (was 1.27.4) and `golang.org/x/net` v0.64.0 (was v0.62.0).
+  `govulncheck` found 4 vulnerabilities reachable from kuberito with v0.2.1: GO-2026-7052 (HTTP/2
+  client), GO-2026-7051 (IDNA in `net/http` and `golang.org/x/net`), GO-2026-7049 (HTTP/2 through
+  an HTTPS proxy) and GO-2026-7038 (`encoding/json`). Details in
+  [docs/security-analysis.md](docs/security-analysis.md).
+- Dependencies: `k8s.io/api`, `k8s.io/apimachinery` and `k8s.io/client-go` v0.37.3 (were
+  v0.37.2); `go.etcd.io/etcd/client/v3` v3.7.5 (was v3.7.4); `charm.land/fang/v2` v2.1.0 (was
+  v2.0.1), which adds `kuberito completion nushell`; `astral-sh/setup-uv` v10.4.1 in
+  `install-smoke.yml`.
+
 ## v0.2.1 (2026-11-28)
 
 - PyPI: `uvx kuberito`, `uv tool install kuberito`, `pipx install kuberito`. One wheel per

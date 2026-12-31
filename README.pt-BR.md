@@ -54,7 +54,7 @@ Pacote da release (darwin/linux, arm64/amd64), conferindo o checksum e a assinat
 (releases depois da v0.1.0; a v0.1.0 só tem checksums):
 
 ```sh
-v=0.2.1; os=darwin; arch=arm64
+v=0.2.2; os=darwin; arch=arm64
 base="https://github.com/kuberito/kuberito/releases/download/v${v}"
 curl -fsSLO "${base}/kuberito_${v}_${os}_${arch}.tar.gz"
 curl -fsSLO "${base}/checksums.txt"
