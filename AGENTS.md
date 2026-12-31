@@ -1,7 +1,7 @@
 ---
 type: guide
 summary: "Contrato de contexto do repo kuberito para agentes: lab Go (MIT) com dois clusters kind (source OpenShift simulado, target EKS simulado), cenário de migração declarativo e datas retroativas gravadas no etcd; verdade-base do e2e do kubestrata."
-updated: 2026-11-27
+updated: 2026-12-31
 tags: [agents, kubernetes, lab, migration]
 ---
 
@@ -35,7 +35,24 @@ criação no passado direto no etcd. Serve ao e2e do `kubestrata` e a cursos.
 
 ## Estado atual (onde parei)
 
-> Última atualização: 2026-11-28 (PyPI, release v0.2.1)
+> Última atualização: 2026-12-31 (manutenção, release v0.2.2)
+
+Manutenção (2026-12-31): o `security.yml` semanal falhava desde 2026-12-15 (run 52345526679):
+`govulncheck` com GO-2026-7052, GO-2026-7051, GO-2026-7049 e GO-2026-7038 alcançáveis com Go 1.27.4
+e `golang.org/x/net` v0.62.0 (a partir de `internal/seed/seed.go:79`, cliente dinâmico). PR #16: `go
+1.27.5` e `x/net` v0.64.0 (só o Go deixava a GO-2026-7051 pelo `x/net`), achado datado em
+`docs/security-analysis.md` (+pt-BR), README e SECURITY.md. O `install-smoke.yml` semanal falhou em
+2026-12-22 e 2026-12-29 por jobs macOS cancelados sem runner ("The job was not acquired by Runner of
+type hosted even after multiple attempts", capacidade do GitHub para macOS); nada a mudar no repo,
+reexecução resolve. Dependabot: #12 (setup-uv 10.4.1), #13 (k8s 0.37.3), #14 (fang 2.1.0, ganha
+`completion nushell`) e #15 (etcd client 3.7.5) mergeados. **v0.2.2** (PR #17): `v0.2.2-rc.1` às
+21:21Z (TestPyPI, install-smoke ok), final às 22:00Z; cosign, checksum, `go1.27.5` no binário,
+`govulncheck -mode binary` limpo, fórmula 0.2.2 no tap, 4 wheels no PyPI com attestation PEP 740,
+`uvx kuberito==0.2.2` e install-smoke 16/16 (run 53045697008) conferidos. sha256 do
+`kuberito_0.2.2_linux_amd64.tar.gz`:
+`10b06856a74289ce4cdecb19457c8a4c550165aca8b0fe4b01837518478d766e` (o kubestrata fixa em
+`KUBERITO_VERSION`/`KUBERITO_SHA256`). Gates no `main` final: `make check`, `make lab-test`, `make
+lab-test-restart` verdes; lab de pé com `--profile full` para a sessão do kubestrata.
 
 PyPI (pedido do operador, 2026-11-28): nome `kuberito` livre no PyPI e no TestPyPI; environments
 `testpypi` e `pypi` (só tags `v*`) no repo; pending publishers cadastrados pelo operador nos dois.
