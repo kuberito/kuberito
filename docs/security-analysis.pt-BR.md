@@ -52,7 +52,7 @@ semanal falhar mesmo sem mudança aqui; a correção é subir o toolchain e publ
 ## Repetir as verificações numa release
 
 ```sh
-v=0.2.1
+v=0.2.2
 gh release download "v${v}" -R kuberito/kuberito -p "kuberito_${v}_linux_amd64.tar.gz"
 tar -xzf "kuberito_${v}_linux_amd64.tar.gz" kuberito
 go version kuberito                                     # toolchain Go que gerou o binário
