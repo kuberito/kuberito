@@ -194,9 +194,10 @@ it at the end.
   certificates live under `~/.kuberito` with owner-only modes, `~/.kube/config` is never read or
   written, and the scenario's secrets are fake values ([SECURITY.md](SECURITY.md)).
 - Every change and every week: `govulncheck` and `zizmor`; Dependabot for modules and actions.
-- Latest analysis, 2026-11-27 before going public: no secret in the git history (gitleaks), and
-  no known vulnerability reachable from the code with Go 1.27.4. v0.1.0 was built with Go 1.27.1
-  and carries 10 standard-library vulnerabilities: upgrade to the next release.
+- Latest analysis, 2026-12-31: no known vulnerability reachable from the code with Go 1.27.5 and
+  `golang.org/x/net` v0.64.0 (v0.2.2). v0.2.1 and earlier carry standard-library and
+  `golang.org/x/net` vulnerabilities fixed there: upgrade. Before going public (2026-11-27)
+  gitleaks found no secret in the git history.
 
 Checks, findings and how to repeat them on a release:
 [docs/security-analysis.md](docs/security-analysis.md).

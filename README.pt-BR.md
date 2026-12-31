@@ -194,10 +194,10 @@ o namespace no fim.
   do etcd do lab ficam em `~/.kuberito` com permissão só do dono, o `~/.kube/config` nunca é lido
   nem escrito, e os segredos do cenário são valores falsos ([SECURITY.md](SECURITY.md)).
 - Em toda mudança e toda semana: `govulncheck` e `zizmor`; Dependabot para módulos e actions.
-- Análise mais recente, 2026-11-27, antes de ficar público: nenhum segredo no histórico do git
-  (gitleaks) e nenhuma vulnerabilidade conhecida alcançável pelo código com Go 1.27.4. A v0.1.0 foi
-  gerada com Go 1.27.1 e carrega 10 vulnerabilidades da biblioteca padrão: atualize para a próxima
-  release.
+- Análise mais recente, 2026-12-31: nenhuma vulnerabilidade conhecida alcançável pelo código com
+  Go 1.27.5 e `golang.org/x/net` v0.64.0 (v0.2.2). A v0.2.1 e as anteriores carregam
+  vulnerabilidades da biblioteca padrão e do `golang.org/x/net` corrigidas nela: atualize. Antes de
+  ficar público (2026-11-27), o gitleaks não achou nenhum segredo no histórico do git.
 
 Verificações, achados e como repeti-los numa release:
 [docs/security-analysis.pt-BR.md](docs/security-analysis.pt-BR.md).

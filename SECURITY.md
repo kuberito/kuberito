@@ -14,8 +14,9 @@ or production environments.
 
 ## Supported versions
 
-Fixes go to the latest release only. v0.1.0 was built with Go 1.27.1, carries standard-library
-vulnerabilities that the next release fixes (Go 1.27.4), and is not signed: upgrade.
+Fixes go to the latest release only. v0.2.1 and earlier were built with Go 1.27.4 or older and
+carry vulnerabilities that v0.2.2 fixes (Go 1.27.5, `golang.org/x/net` v0.64.0; see
+[docs/security-analysis.md](docs/security-analysis.md)); v0.1.0 is also not signed: upgrade.
 
 ## Automated checks
 
